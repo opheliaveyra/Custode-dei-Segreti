@@ -44,6 +44,13 @@ See `credential-reference.schema.json`. Metadata only: `id`, `origin`,
 `last_used_at`. The schema deliberately has no field that can hold a value;
 `additionalProperties: false` so one can't be smuggled in.
 
+The lookup key is **origin + label (account)**, not origin alone: a vault MUST
+allow several credentials for the same origin, and saving a second account
+for an origin must never silently replace the first. (Real-world
+counterexample, observed 2026-11-19: Muse's Secure Vault keeps only one
+login per site — saving a family member's Huawei Cloud account would
+overwrite the user's own.)
+
 ## Flows
 
 ### Save
@@ -143,3 +150,4 @@ User-only, in settings UI. The model can link to settings; it cannot call delete
 - [ ] Audit log is append-only and tamper-evident (hash chain or signatures)
 - [ ] Config validators structurally reject secret-valued fields
 - [ ] Password/TOTP-seed/recovery credentials are never leased back as values, at any TTL
+- [ ] Multiple accounts per origin are supported (keyed by origin + account label); saving a new account never silently replaces an existing one
