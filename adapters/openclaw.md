@@ -1,14 +1,16 @@
 # OpenClaw 适配页（草稿）
 
-> 研究日期：2026-12-16 · 适配队列第 6 项，第四轮复查（v1：2026-11-16；第二轮：2026-11-26；第三轮：2026-12-06）
+> 研究日期：2026-12-26 · 适配队列第 6 项，第五轮复查（v1：2026-11-16；第二轮：2026-11-26；第三轮：2026-12-06；第四轮：2026-12-16）
 > 适用对象：OpenClaw（自托管多渠道 AI Agent 网关，跑在你自己的电脑上；曾用名 Clawdbot / Moltbot）。
-> 结论先行：**OpenClaw 仍是本轮唯一原生就有「引用式保管箱」的平台，而且这一轮它更像保管箱了。** SecretRef 现在有第四种来源 `store`——网关内置的共享 Secret Store（团队级、`secret` 种写后不可读回），Agent 还能用 `secrets` 工具向你要一个条目、你在掩码提示里输值，值永远不进聊天、不进模型上下文——这是全协议里第一个官方的「安全录入」入口（只管 OpenClaw 自己的凭据）。**本轮最大补课：OpenClaw 其实自带一个 `onepassword` 插件**（托管 exec provider + 策略控制的 agent 工具，service account 制），第一、二轮都漏了——1Password 那节已按它重写，裸 `op read` exec 写法降为备选。但两条底线没变：① 它**不管网站登录密码**——凭据面清单里没有任何「任意网站登录密码」字段，茉莉冰茶、星芽、Breeze Blue 的登录密码 SecretRef 够不着，那部分还是行为层 + 你自己在浏览器里登；② 内置 Store 的值**静态不加密**，只靠文件权限（`0600` / `0700`）守着，要更强的隔离还得走 1Password 插件。另外注意：OpenClaw 是自托管网关，Agent 默认能读写整台机器的文件，工作区只是默认工作目录、不是沙箱，所以「别让秘密落在它能读到的地方」在这里比别处更重要；2026.11.4 之前还有一例高危的审批绕过（委派可跳过批准改配置，2026-12-04 已获 CVE-2026-145077），上 OpenClaw 先升到 **2026.12.13 或更新版**（2026-12-16 发布，当前最新稳定版；慢线扩展稳定版现为 2026.11.33，2026-12-14 发布）。另记：玖玖目前没跑 OpenClaw（主力是 dsh / Operit），这份是「将来如果用 OpenClaw」的预案，不是现状描述。
+> 结论先行：**OpenClaw 仍是本轮唯一原生就有「引用式保管箱」的平台，而且这一轮它更像保管箱了。** SecretRef 现在有第四种来源 `store`——网关内置的共享 Secret Store（团队级、`secret` 种写后不可读回），Agent 还能用 `secrets` 工具向你要一个条目、你在掩码提示里输值，值永远不进聊天、不进模型上下文——这是全协议里第一个官方的「安全录入」入口（只管 OpenClaw 自己的凭据）。**本轮最大补课：OpenClaw 其实自带一个 `onepassword` 插件**（托管 exec provider + 策略控制的 agent 工具，service account 制），第一、二轮都漏了——1Password 那节已按它重写，裸 `op read` exec 写法降为备选。但两条底线没变：① 它**不管网站登录密码**——凭据面清单里没有任何「任意网站登录密码」字段，茉莉冰茶、星芽、Breeze Blue 的登录密码 SecretRef 够不着，那部分还是行为层 + 你自己在浏览器里登；② 内置 Store 的值**静态不加密**，只靠文件权限（`0600` / `0700`）守着，要更强的隔离还得走 1Password 插件。另外注意：OpenClaw 是自托管网关，Agent 默认能读写整台机器的文件，工作区只是默认工作目录、不是沙箱，所以「别让秘密落在它能读到的地方」在这里比别处更重要；2026.11.4 之前还有一例高危的审批绕过（委派可跳过批准改配置，2026-12-04 已获 CVE-2026-145077），上 OpenClaw 先升到 **2026.12.20 或更新版**（2026-12-24 发布，官方 appcast 当前顶部稳定版；第三方称 2026.12.21 已于 2026-12-25 发布，appcast 未见，未核实）。另记：玖玖目前没跑 OpenClaw（主力是 dsh / Operit），这份是「将来如果用 OpenClaw」的预案，不是现状描述。
 >
 > **第二轮（2026-11-26）变化一览：** ① **SecretRef 新增第四种来源 `store`**——内置共享 Secret Store（`openclaw secrets store` 管理，Settings → Secrets 也能管），v1 的「未核实」就此关闭；② **`secrets` 工具 + 掩码提示**：Agent 按名和理由申请条目，你在掩码提示里输值、值直写入库，协议第 3 条「只走 Vault 录入」在 OpenClaw 自有凭据上第一次有了官方入口；③ **Secret egress proxy（默认关闭）**：子进程里只放 `oc-sent-v2...end` 哨兵，环回代理在出站前一刻才替成真值，且只替给明确绑定的 HTTPS 域名；④ **Store 的值静态不加密**（官方文档原话警告），只靠 `0600` 文件 / `0700` 目录权限——与 8 月一篇分析文章称「host-local key 加密」冲突，以现行文档为准、冲突已记入未核实；⑤ **高危安全公告 GHSA-pw3x-g8v8-fvj2**：受限 Agent 可经委派跳过批准改配置、进而打开宿主机命令执行，影响 2026.9.2–2026.10.33 前与 2026.11.1–2026.11.4 前，首个修复稳定版 2026.11.4（扩展稳定版 2026.10.33）；⑥ **技能 Key 明文回写漏洞已修**：2026.11.6 / 2026.11.10 起，编辑设置时 SecretRef 支持的技能 Key 不再被替换成明文；配置读取也开始脱敏行内环境凭据；⑦ **最新稳定版 2026.11.10**（2026-11-25 发布）：Deep Research 默认开、Knowledge 可选记忆插件、浏览器交接（Take control 可随时接管 Agent 的浏览器）；扩展稳定版 2026.10.34（2026-11-26）；⑧ 凭据面清单与 v1 的 2026-11-10 快照一致，无新增网站登录字段；OpenKeylet 仍是 136★ / 43 提交，无变化；1Password for Agents 官方名单（2026-11-24 复核）仍无 OpenClaw。
 >
 > **第三轮（2026-12-06）变化一览：** ① **最新稳定版 2026.12.3**（2026-12-05 发布；2026.12.1 于 2026-12-02 发布，3,184 PR / 180 贡献者；2026.12.2 于 2026-12-03 发布）；扩展稳定版现为 2026.10.35。**版本底线改为 2026.12.3**（GHSA-pw3x-g8v8-fvj2 的修复早已包含其中）；② **补课：自带 `onepassword` 插件**——托管 exec provider（`openclaw onepassword secretref setup` 生成 apply plan，`op` 只读指定字段、关 CLI 缓存、最多 4 并发）+ 策略控制的 agent 工具（`onepassword` 工具 list/get，按 slug 配 auto/approve/deny，standing grant 默认 30 天），只认 service account、token 文件 `~/.openclaw/credentials/onepassword/service-account-token`（0600）。插件页标注 2026-08 前后已存在，第一、二轮漏查，本轮以官方文档镜像全文核实；③ **GHSA-pw3x-g8v8-fvj2 已获 CVE 编号 CVE-2026-145077**（2026-12-04 发布，CVSS 8.8），无在野利用证据；④ **Code Mode 的 secrets request 修好了**（PR #206403，GitHub 一手原文）：以前卡片约 10 秒就消失、transcript 误写 "API key: Skipped"；修后卡片留到主人回答/跳过/超时（默认 15 分钟）或 run 停止——第二轮把这条摘要的方向写反了（写成 turn 结束时取消），以 PR 原文为准纠正；⑤ **secrets 工具细节补全**（官方文档镜像，/tools/secrets 更新于 2026-08-28）：默认开启、只有主会话有、子 Agent 与其他非主会话没有；delete 是软删、30 天内可用 `list` + `include_deleted: true` 恢复；值永不进聊天/transcript/模型上下文，连 `list` 也不暴露值；⑥ **凭据边界收紧两处**（2026.12.1-beta.1）：凭据限制扩到 assistant media URL、实时语音流绑定签名调用；**插件安装安全**（2026.12.3）：中断安装的插件在能力获批前不能加载；**批准粒度**（2026.12.3）：allow-once 只覆盖一次 Codex MCP 调用；被撤销的 MCP relay 授权即停；⑦ **Templates 不复制凭据**（2026.12.1 官方发布说明原话）；⑧ **2026.12.2 恢复 Gemini API key 路由**（2026.12.1 曾只剩 Google AI Ultra 计划登录，计划请求失败可 fallback 到已配 key、按 API 费率计费；Ultra 登录本身被 Google 以未完成验证为由挡住，第三方报道）；⑨ **Store 仍未加密**（secret-store-and-egress 页更新于 2026-11-21，措辞未变）；⑩ **OpenKeylet 140★ / 66 提交**（上轮 139★），一键连接名单仍 6 家、OpenClaw 仍不在其中；⑪ **docs.openclaw.ai 连续第三轮不可达**（ERR_CONNECTION_RESET），本轮仍走镜像站核对；⑫ **新增风险面两处**（第三方）：Code Mode 的 exec 工具即使禁了 shell 也可见、Node executor 不是安全边界（truvocyber 实测 2026.10.7）；共享网关上没设对话访问设置时、有 session 工具的 Agent 能读搜其他 Agent 的对话（aistackcurrent，2026-12-02 核实）。核心结论未变：仍是唯一原生引用式保管箱，但不管网站登录密码。
 
 > **第四轮（2026-12-16）变化一览：** ① **最新稳定版 2026.12.13**（2026-12-16，官方 appcast 原文）；其间 2026.12.4（12-07）→12.5（12-08）→12.6（12-09）→12.7（12-09）→12.8（12-10）→12.9（12-11）→12.10（12-12）→12.11（12-14）→12.12（12-15）连发，扩展稳定版跳到 **2026.11.33**（12-14，官方称当前 LTS 等价线）。**版本底线改为 2026.12.13**（或扩展稳定线 2026.11.33）；② **纠正第三轮一处要紧说法**——1Password 插件 agent 工具 `get` 的值，现行官方文档明说「到达模型、留在工具结果与持久化 transcript 里、**没有任何秘密脱敏**」，第三轮写的「transcript 持久化才换成脱敏元数据」作废；`get` 只能当「批了就等于把值交出去」用，常规路只走托管 SecretRef 面；③ **2026.12.9 安全整包**（官方发布说明全文）：模型给的 `gatewayUrl`/`gatewayToken` 不能再把工具调用引离本 run 的网关、沙箱子会话不能控宿主机祖先后台进程、已保存自动化/重启流/延后工作执行前重验请求者当前权限、allow-once 不再被并发相同 Codex MCP 调用共享、`/pair` 建设备码须 `operator.admin`、单引号凭据在诊断输出里脱敏、格式坏的 secret 文件不再在审计输出里露值、assistant media 只靠 query token 的请求 401（须 Bearer 头或 scoped mediaTicket）；④ **2026.12.11**：群工具/媒体权限跟随本轮请求者、Podman 沙箱拿宿主机访问须先同意、内联 SSH 沙箱凭据会被标记、Secrets 迁移/apply 预检保住凭据与新存 auth profile、ref 模式 key 对不上时停 onboarding；⑤ **2026.12.13**：自定义日志脱敏与内置凭据遮罩叠加（不再互相替换）、配置视图藏代理凭据、写错误遮已知秘密、ACP 会话守工具策略、改委派授权须批准；⑥ **新 CVE 一条（旧洞补编号）**：CVE-2026-150227 / GHSA-qxgp-9hpm-j9c4（2026-12-14 公布，CVSS 8.7–8.8 口径不一）——工作区 `.env` 黑名单漏五个 `HOMEBREW_*` 变量、恶意仓可借技能安装重定向到攻击者代码，影响 2026.10.1 之前、2026.10.1 已修，底线版本早已覆盖；⑦ **Store 仍未加密**（现行文档警告原话未变）；`secrets` 工具补细节：`list` 里 `env` 种条目会显示值（设计如此）、聊天渠道永不收值（只给 Control UI 链接）、请求须 `operator.admin` 客户端发起；⑧ **OpenKeylet 星数 140 → 108**（提交仍 66、release 仍 7，零新提交；跌因未核实，与 Codex 站 12-15 记录一致），一键名单仍 6 家、无 OpenClaw——第三轮「连接页能检测并配置 OpenClaw」与现行 README 对不上，改为手动 MCP 配置、未实测；⑨ **1Password for Agents 名单仍无 OpenClaw**（市场页 2026-12-16 复核：Browser Use/Browserbase、ChatGPT Work/Codex/dots、Claude、Instinct、Muse、Perplexity Computer、Grok Bot、Town、Vayo）；她 1Password 状态本轮实测仍 `not_connected`。核心结论未变：仍是唯一原生引用式保管箱，但不管网站登录密码。
+
+> **第五轮（2026-12-26）变化一览：** ① **官方 appcast 当前顶部稳定版 2026.12.20**（2026-12-24）；其下 2026.12.19（12-24）、2026.12.18（12-22）。第三方称 2026.12.21 已于 12-25 发布，appcast 未见该版，记未核实，不以它为底线。**版本底线改为 2026.12.20**；② **凭据面无翻转**——12.18–12.20 官方说明里与凭据相关的只有收紧：12.20 网关拒绝保存无认证 LAN 绑定、Tailscale Funnel 须密码、shell 批准绑定实际脚本（独立赋值/算术循环须批准）、工作区 `.env` 的 `UV_FIND_LINKS` 被忽略、配对码不能替换可信代理浏览器登录、替他人运行的工作在对方失权时停止；12.19 沙箱设置明示 Claude Code 在宿主机跑、浏览器 relay 认证 v3 绑配对监听者、Windows Store 版可再读 1Password；12.18 管理员可禁用永久命令批准、访客工具批准可一次/会话/角色、Mac 远程仪表盘可用密码/token SecretRef；③ **三页文档镜像重读口径未变**——Store 仍未加密、egress proxy 默认关且精确域名、`secrets` 工具掩码录入值不进聊天/模型、1Password 插件 `get` 仍进模型与 transcript 无脱敏；④ **12-22 一批旧洞补编号**（GitHub Advisory Database 公布七条，修复早在 2026.5.28/7.1/8.1，含工作区 `.env` 覆盖 provider 凭据 CVE-2026-59261、cron 混合大小写绕 shell 守卫 CVE-2026-100580），底线版本早已覆盖，不构成新风险；⑤ **OpenKeylet 94★**（108→94，与 12-25 Codex 站一致，零新提交口径未变），一键名单仍无 OpenClaw；⑥ **1Password for Agents 名单仍无 OpenClaw**（官方社区 12 月通讯名单：Muse、Grok Bot、ChatGPT dots/Work、Town Townie、Instinct、Perplexity、Vayo）；她状态实测仍 `not_connected`。核心结论未变：仍是唯一原生引用式保管箱，但不管网站登录密码，Store 未加密。
 
 ---
 
@@ -18,6 +20,11 @@ OpenClaw 没有 ChatGPT / Claude 式的指令输入框。指令住在工作区�
 
 | 入口 | 位置 | 字数/格式限制 | 适用范围 | 备注 |
 |---|---|---|---|---|
+| 最新稳定版 2026.12.20（2026-12-24）；2026.12.19（12-24）、2026.12.18（12-22）凭据相关条目（无认证 LAN 拒绝、shell 批准绑实际脚本、配对码、禁用永久批准、Mac SecretRef 等） | 官方 appcast 原文 https://raw.githubusercontent.com/openclaw/openclaw/main/appcast.xml（2026-12-26 抓取，顶部三版） |
+| Store 仍未加密；egress proxy 默认关；secrets 工具掩码录入；1Password 插件 get 无脱敏 | 官方文档镜像三页（secret-store-and-egress 333 行 / plugins/onepassword 419 行 / tools/secrets 59 行），2026-12-26 全文重抓 |
+| 12-22 七条旧洞补编号（修复 2026.5.28/7.1/8.1） | GitHub Advisory Database 转述多家一致，2026-12-26 查阅 |
+| OpenKeylet 94★；OpenClaw 仓库 396,837★ | GitHub 官方接口 search_repositories，2026-12-26 |
+| 1Password for Agents 名单仍无 OpenClaw；她状态 not_connected | 1Password 官方社区 12 月通讯（2026-12-10 发布）；本机 `/opt/hatch/bin/onepassword status`，2026-12-26 |
 | **AGENTS.md（推荐）** | 工作区根目录，默认 `~/.openclaw/workspace/AGENTS.md`；工作区可在 `~/.openclaw/openclaw.json` 里用 `agents.defaults.workspace` 改 | **单文件默认限 20,000 字符**（`agents.defaults.bootstrapMaxChars`，可调）；全部启动文件合计默认限 150,000 字符（`agents.defaults.bootstrapTotalMaxChars`）；纯 Markdown；超限会被截断 | 该 Agent 的每次会话 | 工作区是 Agent 的家目录；首次运行由 bootstrap 仪式自动播种 AGENTS.md / BOOTSTRAP.md / IDENTITY.md / USER.md |
 | SOUL.md | 同工作区根目录 | 同上（计入总量） | 每次会话 | 人设、语气、边界；协议规则别放这儿，放 AGENTS.md |
 | USER.md / TOOLS.md / IDENTITY.md | 同工作区根目录 | 同上（计入总量） | 每次会话 | USER.md 是关于你的事实；TOOLS.md 是本地环境笔记，不控制工具可用性 |
@@ -117,7 +124,7 @@ openclaw secrets reload
 
 ### D. 不依赖 1Password 的备选：OpenKeylet（开源小项目，本地 MCP 凭据中继）
 
-沿用 2026-11-15 的实查、2026-12-16 复核（现为 **108★、66 提交**、7 个 release；第三轮 140★，星数大跌、零新提交，跌因未核实）：开源免费的本地密码管理器（MIT，Rust + Tauri），无账号、无云；Agent 连接它在本机起的 stdio MCP 服务器；Agent 只见条目名、字段名和可用动作；模块可见性 Hidden 是默认；TOTP 只派生当前 6 位码、种子永不返回；占位符 `{{openkeylet:module}}` 在本地解析；活动记录不记秘密值。**一键连接名单仍是 6 家（Antigravity、Claude Code、Codex、Cursor、DeepSeek Harness、OpenCode），OpenClaw 不在其中**——第三轮「连接页能检测并配置 OpenClaw」的说法与现行 README 对不上，作废；OpenClaw 要接只能手动配 MCP（`openkeylet mcp stdio`），双向接通未实测。Windows / macOS / Linux 三系统都支持；浏览器扩展能填表（不自动提交）。注意：108 star 的小众项目、无正式安全担保（README 原话 as-is、无 formal security warranty），先当备选；且它走的是 MCP 通道，不是 SecretRef——值同样不回传给模型，但不在 `openclaw secrets audit` 的扫描范围内，审计要另算。
+沿用 2026-11-15 的实查、2026-12-16 复核（现为 **94★**；第四轮 108★、第三轮 140★，星数持续跌、跌因未核实）：开源免费的本地密码管理器（MIT，Rust + Tauri），无账号、无云；Agent 连接它在本机起的 stdio MCP 服务器；Agent 只见条目名、字段名和可用动作；模块可见性 Hidden 是默认；TOTP 只派生当前 6 位码、种子永不返回；占位符 `{{openkeylet:module}}` 在本地解析；活动记录不记秘密值。**一键连接名单仍是 6 家（Antigravity、Claude Code、Codex、Cursor、DeepSeek Harness、OpenCode），OpenClaw 不在其中**——第三轮「连接页能检测并配置 OpenClaw」的说法与现行 README 对不上，作废；OpenClaw 要接只能手动配 MCP（`openkeylet mcp stdio`），双向接通未实测。Windows / macOS / Linux 三系统都支持；浏览器扩展能填表（不自动提交）。注意：94 star 的小众项目、无正式安全担保（README 原话 as-is、无 formal security warranty），先当备选；且它走的是 MCP 通道，不是 SecretRef——值同样不回传给模型，但不在 `openclaw secrets audit` 的扫描范围内，审计要另算。
 
 ### E. 两道硬拦（没有保管箱时最值钱的东西，也是 SecretRef 之外的第二层）
 
@@ -128,7 +135,7 @@ openclaw secrets reload
 
 **哨兵值（PRIOR-ART.md §5 已记）：** 运行时用 `oc-sent-v1-...` 这类不透明值占位，请求离开进程前的最后一跳才替换成真值；日志与配置导出看到的是哨兵。但官方文档明说：**哨兵不是进程隔离**——只要明文还在 Agent 能读的磁盘路径上，就能被绕过。本轮新增的 egress proxy 把哨兵机制延伸到了子进程（见 H）。
 
-**⚠️ 高危公告（本轮新增 CVE 编号）：GHSA-pw3x-g8v8-fvj2 / CVE-2026-145077**——受限 Agent 可经委派跳过批准：工具策略明明禁了执行与写文件，`openclaw` 工具仍能直接改持久配置而不经批准；一旦改了配置就能打开宿主机命令执行。影响 2026.9.2–2026.10.33 前与 2026.11.1–2026.11.4 前；**首个修复稳定版是 2026.11.4**（扩展稳定版 2026.10.33）；CVE 编号 2026-12-04 发布（CVSS 8.8），无在野利用证据。升级前的缓解：把 `tools.exec.mode` 设成 `ask`、拒绝不受信的委派改动。结论：**上 OpenClaw 之前先确认版本 ≥ 2026.12.13**（当前最新稳定版，修复早已包含），否则上面那张「批准」表有一半是纸糊的。
+**⚠️ 高危公告（本轮新增 CVE 编号）：GHSA-pw3x-g8v8-fvj2 / CVE-2026-145077**——受限 Agent 可经委派跳过批准：工具策略明明禁了执行与写文件，`openclaw` 工具仍能直接改持久配置而不经批准；一旦改了配置就能打开宿主机命令执行。影响 2026.9.2–2026.10.33 前与 2026.11.1–2026.11.4 前；**首个修复稳定版是 2026.11.4**（扩展稳定版 2026.10.33）；CVE 编号 2026-12-04 发布（CVSS 8.8），无在野利用证据。升级前的缓解：把 `tools.exec.mode` 设成 `ask`、拒绝不受信的委派改动。结论：**上 OpenClaw 之前先确认版本 ≥ 2026.12.20**（当前最新稳定版，修复早已包含），否则上面那张「批准」表有一半是纸糊的。
 
 ### F. 协议规则 → OpenClaw 现实的对照表
 
@@ -138,7 +145,7 @@ openclaw secrets reload
 | 2. 绝不存储秘密 | SecretRef 是「不存值、只存引用」的官方实现，但只覆盖清单内的字段；网站密码、验证码无处可存，只能不存 |
 | 3. 只走 Vault 录入，没有就直说 | **本轮改写：** 网关自己的凭据有了官方录入——`secrets` 工具 + 掩码提示（见 I），值直写入库、不进聊天。网站登录场景仍无录入：Agent 应直说「我这儿没有安全录入，你自己在浏览器里登」 |
 | 4. 只持有引用，不持有值 | 只有 SecretRef（清单内字段，新增 `store` 来源）与 OpenKeylet（MCP 通道）能做到；不用它们时，Agent 读到 `openclaw.json` / `.env` 就等于持有值 |
-| 5. 按批准粒度使用 | 批准绑的是动作（跑这条命令、做这个操作），不是「看这个值」；新版（v2026.10.10）批准会绑定到具体请求、命令、会话与操作人；**但 2026.11.4 之前委派可绕过批准（GHSA-pw3x-g8v8-fvj2 / CVE-2026-145077），先升到 2026.12.13**；2026.12.3 起 allow-once 只覆盖一次 Codex MCP 调用、被撤销的 MCP relay 授权即停 |
+| 5. 按批准粒度使用 | 批准绑的是动作（跑这条命令、做这个操作），不是「看这个值」；新版（v2026.10.10）批准会绑定到具体请求、命令、会话与操作人；**但 2026.11.4 之前委派可绕过批准（GHSA-pw3x-g8v8-fvj2 / CVE-2026-145077），先升到 2026.12.20**；2026.12.3 起 allow-once 只覆盖一次 Codex MCP 调用、被撤销的 MCP relay 授权即停 |
 | 5a. 优先不碰密码 | 模型 provider 优先走 OAuth / API Key；网站登录优先用浏览器里已有的会话，不要让 Agent 拿密码 |
 | 5b. 撤销即全停 | 无统一撤销面。删 SecretRef / 断 1Password / 停 OpenKeylet 要用户自己动手；轮换后跑 `openclaw secrets reload` 刷新快照；已进模型上下文与会话记录的值撤不回。egress proxy 的授权随进程结束即撤销（见 H），是唯一接近「撤销即停」的实现 |
 | 6. 一次性验证码短暂持有 | 无验证码通道。验证码只能玖玖自己在浏览器/手机上输，绝不贴进聊天；OpenKeylet 的 TOTP 只派生当前 6 位码、种子永不返回，是唯一接近协议第 6 条的实现 |
@@ -186,7 +193,7 @@ SecretRef 只覆盖清单内的字段，所以这节就是**网站登录的常�
 2. **OpenClaw 自带浏览器工具，但它不是安全代填。** Agent 有一个内置 `browser` 工具：默认是 OpenClaw 托管的隔离 Chromium profile（自己的用户数据目录、与你的个人浏览器零重叠），也能经 Chrome 扩展 relay 驱动你自己的 Chrome 标签页；它能导航、点按钮、填表单、维持会话 cookie。**但填密码等于把值交给 Agent 看**——没有 1Password Secure Agentic Autofill 那种「Agent 看不见值、扩展自己填」的机制（那是第 10 站浏览器 Agent 的内容）。所以：隔离浏览器里的会话 cookie 可以复用（你先登好、它接着用）；密码本身绝不让它填。**本轮新增：** 2026.11.10 起 Control UI 浏览器面板有 **Take control** 按钮——你随时能接管 Agent 的浏览器、它暂停新的浏览器输入，完事点 Release control 把同一个浏览器（页面停在原处）还给它。这是「人接管登录那一步、再还给 Agent」最顺的官方姿势，登录步骤优先走这条。
 3. **开发密钥走 SecretRef，不走对话。** API Key、Token 只存在环境变量、内置 Secret Store（`secret` 种）、1Password（exec）或 OpenKeylet 里；`openclaw.json` 里只写 `{source, provider, id}` 引用。注意 SecretRef 是 **opt-in**：不迁移，明文照样能用、照样能被 Agent 读到。装好后跑一遍 `openclaw secrets audit --check`，干净了才算装上。**本轮新增首选：** 不想装 1Password 时先用内置 Store——`openclaw secrets store set <NAME> --kind secret`（或让 Agent 用 `secrets` 工具申请、你在掩码提示里输），再在配置里写 `store` 来源的引用；子进程要调 API 时再开 egress proxy + 绑域名。Store 的值静态不加密是已知短板（见第 ⑤ 节），接受它、或改走 1Password exec。
 4. **能用 1Password 插件就用（只管 API Key，第三轮改写）。** 优先走自带 `onepassword` 插件（第 ③ 节 C）：`openclaw plugins enable onepassword` 后用 `openclaw onepassword secretref setup` 生成 plan、apply、audit、reload；秘密由 `op read` 在启动时取、值只进内存快照。装之前先核对三点：家里电脑的操作系统与 `op` 的安装路径；她的 1Password 账号状态（当前 `not_connected`，要先恢复）；还要一个 service account（只读、只给 OpenClaw 要用的 vault/item）。裸 `op read` exec 写法是备选，且社区有人称 exec 沙箱会拦它（见未核实）。
-5. **没有 1Password 时的路：内置 Store 优先，OpenKeylet 备选。** 不用 1Password 账号，三系统都支持；条目按模块开可见性，默认 Hidden；TOTP 只给当前 6 位码。装之前先说清：它是 108 star 的小众开源项目，没经过独立审计，先在不重要的密钥上试，别一上来就把全家桶搬进去。
+5. **没有 1Password 时的路：内置 Store 优先，OpenKeylet 备选。** 不用 1Password 账号，三系统都支持；条目按模块开可见性，默认 Hidden；TOTP 只给当前 6 位码。装之前先说清：它是 94 star 的小众开源项目，没经过独立审计，先在不重要的密钥上试，别一上来就把全家桶搬进去。
 6. **没 1Password、也不想装 OpenKeylet 时的土办法：** 密钥只放 `~/.openclaw/.env`（注意文件名带点，`~/.openclaw/env` 不会被加载）或系统环境变量，配置里用 `env` 来源的 SecretRef 引用；跑命令要用到密钥时，玖玖自己在终端里跑，Agent 只看输出、不碰输入。别图省事把密钥贴进对话「让它先跑一次」——贴进去就等于交给模型和它背后的服务商了。
 7. **她拒绝用任何保管箱时 → 她自己处理，Agent 只接结果。** 拒绝一次之后不再劝（协议第 10 条）。
 
@@ -197,19 +204,19 @@ SecretRef 只覆盖清单内的字段，所以这节就是**网站登录的常�
 1. **SecretRef 不管网站登录密码。** 凭据面清单里没有「任意网站登录密码」字段；网站密码、验证码、银行卡号都不在它的射程里。别拿它当通用保管箱宣传。
 2. **SecretRef 是 opt-in，明文照样能用。** 不迁移就等于没装；`openclaw secrets audit --check` 是唯一的验收口径。
 3. **哨兵不是进程隔离。** 官方文档明说：明文凭据只要还留在 Agent 能检查的文件里（`openclaw.json`、auth-profile store、`.env`、生成的 `agents/*/agent/models.json`），就仍是 Agent 可读的。SecretRef 缩小的是爆炸半径，不是把值变没。egress proxy 只管子进程出站那一跳，不管 Agent 读文件。
-4. **新版工具载荷不再自动脱敏。** 社区文档对照 v2026.10.4 与 2026.10.10-beta.1（PR #169063）：2026.10.10 起，工具参数、工具结果与 `.env` 读取内容**不再**在进模型上下文、会话记录与 UI 前自动脱敏，只剩日志、支持导出与遥测还脱敏。v2026.10.10 已于 2026-11-03 转正、最新稳定版现已是 2026.12.13。也就是说：**新版里 Agent 读了 `.env` 就等于模型看到了值**，字面意义上的。
+4. **新版工具载荷不再自动脱敏。** 社区文档对照 v2026.10.4 与 2026.10.10-beta.1（PR #169063）：2026.10.10 起，工具参数、工具结果与 `.env` 读取内容**不再**在进模型上下文、会话记录与 UI 前自动脱敏，只剩日志、支持导出与遥测还脱敏。v2026.10.10 已于 2026-11-03 转正、最新稳定版现已是 2026.12.20。也就是说：**新版里 Agent 读了 `.env` 就等于模型看到了值**，字面意义上的。
 5. **生成的 `models.json` 会写明文。** 每个 Agent 的 `agents/*/agent/models.json` 每次网关重启都会重新生成，里面是解析后的明文值；`audit` 会报，但改了也会被覆写——按凭据面页的说法，SecretRef 托管的模型 provider 在里面只留非秘密标记，未托管的仍是明文。
 6. **工作区不是沙箱。** 工作区只是默认工作目录，绝对路径能读到整台机器；沙箱默认关闭，要自己开；`mode: "non-main"` 时主会话仍在宿主机上跑。
 7. **OAuth 与轮换类凭据不在面内。** 运行时生成或轮换的凭据、OAuth 刷新材料、session 类凭据都被官方明确排除；OAuth 模式的 auth profile 配 SecretRef 会直接导致激活失败。
 8. **1Password exec 只解决 API Key，不管网站登录。** 且 `op` 要走绝对路径、无 shell；Homebrew 软链要额外开 `allowSymlinkCommand` + `trustedDirs`。
 9. **审计只扫 live 文件，不扫备份。** `audit` 扫的是当前配置文件与生成文件；旧备份、复制出去的配置、旧的 models.json 不在扫描范围，仍是生产秘密。
 10. **会话记录以明文存本机。** `~/.openclaw/agents/<agentId>/sessions/*.jsonl` 是会话原文；贴进对话的任何东西都会留在这里，删记录要用户自己动手。
-11. **批准不是按值批的。** 批准绑的是「做这个动作」，不是「看这个值」。批了一次「跑测试」，不等于批了「把 `.env` 内容贴出来」——两件事要分开问、分开批。**且 2026.11.4 之前批准本身可被委派绕过（GHSA-pw3x-g8v8-fvj2 / CVE-2026-145077），先升到 2026.12.13 或更新版。**
+11. **批准不是按值批的。** 批准绑的是「做这个动作」，不是「看这个值」。批了一次「跑测试」，不等于批了「把 `.env` 内容贴出来」——两件事要分开问、分开批。**且 2026.11.4 之前批准本身可被委派绕过（GHSA-pw3x-g8v8-fvj2 / CVE-2026-145077），先升到 2026.12.20 或更新版。**
 12. **内置 Store 的值静态不加密。** 官方文档原话警告：值以明文躺在共享 state SQLite 库里，只靠 `0600` 文件 / `0700` 目录权限。能读到 `~/.openclaw/state/openclaw.sqlite` 的人就等于拿到了全部 Store 条目。把它当「配置里不再出现明文」的工具用，别当加密保险箱用；要静态加密走 1Password exec。
 13. **Store 的 `env` 种是故意的大披露面。** `env` 种条目会以明文注入进网关托管的 exec 环境、管理员可见、Agent 可打印转发；只放你准备好公开给每个 Agent exec 路径的值。秘密一律用 `secret` 种。`env` 种不进 Codex 原生 shell、Codex 沙箱、ACP 子进程（Claude Code 等）、OpenClaw 沙箱 exec 与远程 node exec——那些路径用另一套子环境。
 14. **egress proxy 默认关闭，且只认精确域名。** 不开等于没有；开了也要逐个 `--allow-host` 绑定，不支持通配符与后缀；绑了主机不等于主机可信（会反射凭据的服务仍能把明文还给 Agent），DNS 劫持也防不住；非 HTTPS 直接拒绝。
 15. **Knowledge 是新的长期记忆落点（2026.11.10，可选）。** 它默认关闭，打开后 Agent 的知识会跨会话持久化——秘密绝不能写进去；它是否脱敏秘密，本轮未核实。MEMORY.md 那条老规矩同样适用：协议规则住 AGENTS.md，秘密不住任何记忆。
-16. **玖玖目前没跑 OpenClaw。** 这份适配页是预案；真要上，先核对家里电脑的操作系统与 Node 版本（OpenClaw 要求 Node ≥ 24.16 / ≥ 26.1，官方推荐 24.22.1 或 26.12.1），**先升到 2026.12.13 或更新版**，再谈接线。
+16. **玖玖目前没跑 OpenClaw。** 这份适配页是预案；真要上，先核对家里电脑的操作系统与 Node 版本（OpenClaw 要求 Node ≥ 24.16 / ≥ 26.1，官方推荐 24.22.1 或 26.12.1），**先升到 2026.12.20 或更新版**，再谈接线。
 17. **Code Mode 的 exec 工具是另一条执行路（本轮新增，第三方实测）。** truvocyber 安全审计（2026-12-06，实测 2026.10.7）：即使 shell 工具被禁，模型仍看得到 Code Mode 的 `exec` 工具（跑 JavaScript）；Node executor 不是安全边界、与网关同进程权限；官方文档称 Node Code Mode 是受信主机执行。不用 Code Mode 的 Agent 设 `tools.codeMode.enabled: false`；`auto` 档只对 provider catalog 标 preferred 的模型开 Code Mode。——这是第三方实测 + 官方文档转述，Code Mode 在 2026.12.1 已转正（毕业），本页的沙箱与工具策略写法要把这条算进去。
 18. **共享网关上对话可能互相可见（本轮新增，第三方核实）。** aistackcurrent（2026-12-02 核实）：v2026.9.2 起的 durable shared-deployment 注意——没设对话访问设置时，有 session 工具的 Agent 能读搜其他 Agent 的对话（含其他用户的 transcript）。共享网关先显式设可见性与 agent-pair 访问，再谈多用户。
 19. **Templates 不复制凭据是好事、也是边界（本轮新增）。** 2026.12.1 起 Template 打包指令、技能、插件与排程，但不复制聊天、记忆与凭据——分享 Template 不会漏 Key，但接受别人的 Template 也要自己重新配凭据，别指望它自带。
@@ -242,7 +249,7 @@ SecretRef 只覆盖清单内的字段，所以这节就是**网站登录的常�
 
 ---
 
-## 来源（逐条，一手来源优先；查阅日期 2026-12-16，第四轮复查）
+## 来源（逐条，一手来源优先；查阅日期 2026-12-26，第五轮复查）
 
 | 结论 | 来源 |
 |---|---|
@@ -275,6 +282,7 @@ SecretRef 只覆盖清单内的字段，所以这节就是**网站登录的常�
 
 ## 未核实（写进来了就标出来，不猜）
 
+- **2026.12.21 是否已发布**：第三方称 2026-12-25 发布，官方 appcast（2026-12-26 抓取）顶部仍 2026.12.20，未核实，底线以 appcast 为准。
 - **docs.openclaw.ai 本轮未再直连重试**：前三轮均不可达（ERR_CONNECTION_RESET）；本轮仍走 neura.market 镜像全文 + 官方 appcast 原文交叉核对，「镜像 = 官方最新」本身未核实。
 - **2026.12.4–12.8、12.10 逐版凭据条目**：只核了发布日期/规模与 12.8/12.9 的安全条目（12.9 全文），其余各版未逐条一手读完；若某版有凭据面大改，本页可能漏记。
 - **OpenKeylet 星数 140 → 108 的原因**：零新提交，跌因未核实（与 12-15 Codex 站记录一致）。
@@ -290,4 +298,4 @@ SecretRef 只覆盖清单内的字段，所以这节就是**网站登录的常�
 
 ---
 
-*草稿状态：第四轮复查已完成（2026-12-16）。仅存本地、未推仓；推送等玖玖在聊天里点头。*
+*草稿状态：第五轮复查已完成（2026-12-26）。核心结论与第四轮一致，按 2026-12-25 推送规则直接推仓。*
