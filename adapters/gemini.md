@@ -1,8 +1,8 @@
 # Gemini（Gems → Skills，附 Tasks 任务模式）适配页（草稿）
 
-> 研究日期：2026-11-18（一轮）· 2026-11-28 第二轮复查 · 2026-12-08 第三轮复查 · **2026-12-18 第四轮复查，已更新**
+> 研究日期：2026-11-18（一轮）· 2026-11-28 第二轮复查 · 2026-12-08 第三轮复查 · 2026-12-18 第四轮复查 · **2026-12-28 第五轮复查，已更新**
 > 适用对象：Gemini Apps（网页版 gemini.google.com、手机 App、Mac App，个人 Google 账号）；附带 Gemini CLI / Antigravity CLI 的 `GEMINI.md` 入口与 Tasks（原 Spark）任务模式。
-> 结论先行：**Gemini 仍然没有保管箱**——没有像 Muse Secure Vault 那样的安全录入。第四轮三件大事：① **Gems 移除日 2026-12-17 已过**（个人账号 18+），按官方时间表 Gems 与未转过去的文件已移除、下载窗口关闭；帮助页至今仍是时间表措辞、没有单独的「已完成」公告，所以只能说「按官方时间表已移除」，她账号上是否真没了未实测——现在只剩去 Skills 页查转过来的技能。② **2026-12-14 Google 发布新 Gemini agent（持续对话 + 主动更新）**，先在美国、加拿大、澳大利亚、韩国开放，2027 年初扩到更多国家；她账号地区新加坡、人在国内，**还够不着**。它把任务模式的登录面搬进持续对话：官方博客原话，经她许可可用 Google Password Manager 登录「without exposing your passwords」；无人值守的主动检查官方称严格只读。③ 隐私中心更新到 2026-12-14，新增 proactive help 一节；1Password 名单本轮一手看全（9 家），仍无 Gemini。技能、个人情境仍是行为层；对话默认进训练与人工抽查的泄露面没有变。
+> 结论先行：**Gemini 仍然没有保管箱（第五轮复查，2026-12-28，核心结论与第四轮一致）**——入口仍是 Skills（日常）+ 个人情境（全局短版），Gems 帮助页仍是 2026-12-17 移除的时间表措辞、无完成公告；新 Gemini agent 仍只在美国/加拿大/澳大利亚/韩国、2027 年初扩更多国家，她新加坡账号仍够不着；隐私中心仍停在 2026-12-14 版；1Password 营销页 9 家名单仍无 Gemini，她本机状态实测仍 `not_connected`。本轮唯一补实的是此前标「未核实」的 Gemini in Chrome：官方 auto browse 页已明说经许可可请 Google Password Manager 代填、Google 不把密码分享给 Gemini in Chrome，但只开美国/印度、须 Plus/Pro/Ultra 与英文设备语言，她仍够不着，且这仍是 Google 密码库代填、不是 Gemini 自带保管箱。Antigravity Rules 页扩到 373 行，新增模块化全局规则路径，24,000 字节/20,000 token 不变。以下第四轮三件大事保留：——没有像 Muse Secure Vault 那样的安全录入。第四轮三件大事：① **Gems 移除日 2026-12-17 已过**（个人账号 18+），按官方时间表 Gems 与未转过去的文件已移除、下载窗口关闭；帮助页至今仍是时间表措辞、没有单独的「已完成」公告，所以只能说「按官方时间表已移除」，她账号上是否真没了未实测——现在只剩去 Skills 页查转过来的技能。② **2026-12-14 Google 发布新 Gemini agent（持续对话 + 主动更新）**，先在美国、加拿大、澳大利亚、韩国开放，2027 年初扩到更多国家；她账号地区新加坡、人在国内，**还够不着**。它把任务模式的登录面搬进持续对话：官方博客原话，经她许可可用 Google Password Manager 登录「without exposing your passwords」；无人值守的主动检查官方称严格只读。③ 隐私中心更新到 2026-12-14，新增 proactive help 一节；1Password 名单本轮一手看全（9 家），仍无 Gemini。技能、个人情境仍是行为层；对话默认进训练与人工抽查的泄露面没有变。
 
 ---
 
@@ -70,6 +70,7 @@ Applies credential-safety rules whenever a task involves signing in, passwords, 
 | **Tasks 任务模式（原 Spark）** | **没有保管箱，但有官方登录面**（见 H） | 登录时走本地 Chrome 已登录会话复用、或 Google Password Manager 逐站批准代填；远程浏览器会话跨任务保留 | 密码本身存在 Google Password Manager 里、会话存在远程浏览器里，Gemini 不存密码；任务线程里贴密码官方明文禁止 | **第三轮更新：可用范围大扩**——官方现行说法是除 EEA、尼日利亚、瑞士、英国外所有支持地区都能用，无订阅一档也可用（2026-12-08 核实）；Spark 自 2026 年 5 月起向订阅者 beta 测试；**第四轮：2026-12-14 起任务能力另有一个持续对话形态 Gemini agent，先开美国/加拿大/澳大利亚/韩国，她还够不着（见第 ③ 节 H）** |
 | **Gemini agent（持续对话，2026-12-14 发布）** | **没有保管箱，沿用任务模式登录面** | 一条持续对话里后台跑任务、主动更新；登录经许可走 Google Password Manager，官方博客称不暴露密码；无人值守主动检查严格只读（不能发消息/改日历/浏览网站/跑第三方应用，建议的对外动作须她在聊天里确认） | 先开美国、加拿大、澳大利亚、韩国，2027 年初扩更多国家——**她新加坡账号还够不着**；要求 History 开、任务模式开、经 Personal Intelligence 连 Google Workspace；Agent 里选 Always allow 会同时作用于 agent 对话与普通任务线程 | **第四轮新增** |
 | **Google Password Manager** | 是 Google 的密码库，但**不在 Gemini 里** | Chrome 与 Android 系统里的网站密码自动填充（浏览器层面）；任务模式里经你逐站批准后可代填进远程浏览器 | Gemini 对话调不动它；聊天里不能让它代填登录 |
+| **Gemini in Chrome auto browse（第五轮补实）** | **没有保管箱，有官方代填面** | 经许可请 Google Password Manager / Sign in with Google 代填，官方原话 Google 不把密码分享给 Gemini in Chrome 或其他站点，许可可随时撤销；本地已登录站点同样可达 | 只开美国/印度（18+、个人账号、Plus/Pro/Ultra、设备语言英文、逐步放量），她新加坡账号够不着；密码仍在 Google Password Manager 里 |
 | **1Password** | 有真保管箱，但**不接 Gemini** | 1Password for Agents（2026-10-22 上线）让 Muse、Claude Duet、ChatGPT Work、dots、Grok Bot、Townie 这些 Agent 在不看见密码的情况下登录 | Gemini 不在首发名单里（第三方报道：PCWorld 2026-10-22 明确点名 Gemini Spark 缺席；官方未表态后续会不会接；本轮复查：上线名单与在建名单均无 Google，仍未接） | **第三轮更新：1Password 官方支持页《Use 1Password to sign in to sites with supported agents》Published: December 1, 2026**（本轮首抓，support.1password.com 全文）；营销页正文仍只列 Muse、Claude、ChatGPT Work and dots；**第四轮：营销页集成卡片本轮一手看全——ChatGPT dots、ChatGPT Work、Claude Duet、SpaceXSI Grok Bot、Instinct、Muse、Perplexity、Town、Vayo 共 9 家，仍无 Gemini**；支持页 Published 日期更新为 December 16, 2026，正文口径无变化 |
 | **Gemini CLI / Antigravity CLI** | 没有 | API Key 走环境变量（`GEMINI_API_KEY` 等，官方 README 示例就是 `export`）；Antigravity CLI 读 `GEMINI.md`/`AGENTS.md` 做指令 | 同样不管网站登录密码 |
 
@@ -126,7 +127,7 @@ Gemini Apps Privacy Hub（官方，2026-11-24 更新，2026-11-28 查阅）原�
 ### F. Gemini CLI 与 Antigravity CLI 的凭据现实（本轮大改）
 
 - **Gemini CLI 已不是个人用户的工具：** 免费个人、Google AI Pro/Ultra（Google One）已于 2026-06-18 迁往 Antigravity CLI；Gemini CLI 现在只面向 Gemini Code Assist Standard/Enterprise（企业许可）与付费 API/Vertex Key，且官方注明「未针对 Gemini 4 系列调优」。
-- **Antigravity CLI 继续读 `GEMINI.md` / `AGENTS.md`（本轮已核实，v1 未核实项关闭）：** 官方 Rules 文档原话——工作区及父目录至仓库根的 `AGENTS.md` 或 `GEMINI.md`、`.agents/` 下同名文件、全局 `~/.gemini/` 与 `~/.gemini/config/` 下同名文件，全部常驻、无需 frontmatter、累计注入每次提示；`.agents/rules/*.md` 需 YAML frontmatter 配 `trigger`。单文件上限 24,000 字节、常驻+全局规则共享 20,000 token 预算（第三方对照官方文档核实，2026-11-18）。**第三轮更新（2026-12-08 重抓官方 Rules 页全文，口径不变，新增三处细节）：**① 规则文件支持 `@[label](path)` 语法——**会把目标文件内容直接内联进规则**，别在规则里 `@` 引用 `.env` 或任何含秘密的文件，这是新的内联口子；② 旧版 `.agent/rules/` 路径仍认（legacy）；③ 可用 `.agents/rules.json` 跨项目共享规则文件，CLI 不支持规则的 `@` 提及（manual 触发在 CLI 上无效）。**第四轮（2026-12-18 重抓，334 行）：**口径不变，补三处——`AGENTS.md`/`GEMINI.md` 可选 frontmatter `description`，超 20,000 token 预算时最大的规则文件被降级为指针（路径+描述）、全文按需再读，凭据片段若被降级就不再每轮注入；`@[label](path)` 内联发生在大小检查之前；新增 `personal_customization_dir` 与 `/learn` 等入口，与凭据无关。
+- **Antigravity CLI 继续读 `GEMINI.md` / `AGENTS.md`（本轮已核实，v1 未核实项关闭）：** 官方 Rules 文档原话——工作区及父目录至仓库根的 `AGENTS.md` 或 `GEMINI.md`、`.agents/` 下同名文件、全局 `~/.gemini/` 与 `~/.gemini/config/` 下同名文件，全部常驻、无需 frontmatter、累计注入每次提示；`.agents/rules/*.md` 需 YAML frontmatter 配 `trigger`。单文件上限 24,000 字节、常驻+全局规则共享 20,000 token 预算（第三方对照官方文档核实，2026-11-18）。**第三轮更新（2026-12-08 重抓官方 Rules 页全文，口径不变，新增三处细节）：**① 规则文件支持 `@[label](path)` 语法——**会把目标文件内容直接内联进规则**，别在规则里 `@` 引用 `.env` 或任何含秘密的文件，这是新的内联口子；② 旧版 `.agent/rules/` 路径仍认（legacy）；③ 可用 `.agents/rules.json` 跨项目共享规则文件，CLI 不支持规则的 `@` 提及（manual 触发在 CLI 上无效）。**第四轮（2026-12-18 重抓，334 行）：**口径不变，补三处——`AGENTS.md`/`GEMINI.md` 可选 frontmatter `description`，超 20,000 token 预算时最大的规则文件被降级为指针（路径+描述）、全文按需再读，凭据片段若被降级就不再每轮注入；`@[label](path)` 内联发生在大小检查之前；新增 `personal_customization_dir` 与 `/learn` 等入口，与凭据无关。**第五轮（2026-12-28 重抓，373 行）：**新增模块化全局规则 `~/.gemini/config/rules/*.md`（须 frontmatter）、规则为累积注入而非替换、manual 触发在 CLI 不支持；24,000 字节单文件（超限截断）与 20,000 token 预算口径不变。
 - **API Key 走环境变量：** 官方 README 的示例就是 `export GEMINI_API_KEY=…` / `export GOOGLE_API_KEY=…`——Key 在 shell 环境变量里，不在任何保管箱里；也没有只写不读的录入框。
 - **对玖玖：** 她有 Google AI Pro（约到 2028 年 4 月），Antigravity CLI 这条理论上走得通，不再是「没有企业许可就走不通」；但她本机实测、订阅状态、CLI 是否装好均未核实，本节仍作备查，不写进主片段。等她哪天想在终端里用这套规则时，仓库根目录一份 `AGENTS.md`，Antigravity CLI、Codex、Claude Code、dsh、Operit 工作区五边都能读到。
 
@@ -159,6 +160,7 @@ Gemini Apps Privacy Hub（官方，2026-11-24 更新，2026-11-28 查阅）原�
 
 - **第四轮新增：Gemini agent（持续对话形态，2026-12-14 发布）。** 官方博客：先在美国、加拿大、澳大利亚、韩国开放（移动/网页/macOS/Windows），2027 年初扩更多国家；任务本身已在 190+ 国家免费。登录面与任务模式同源——「with your permission Gemini can sign in securely through Google Password Manager without exposing your passwords」；后台网页工作跑在硬件隔离虚拟机里。帮助页补：要求 History 开、任务模式开、经 Personal Intelligence 连 Google Workspace；逐步放量、可能还没轮到；**在 Agent 里选 Always allow 会同时作用于 agent 对话与普通任务线程**（批准粒度跨面生效，选之前想清楚）；删 agent 对话历史不删远程浏览器/远程电脑数据（须去 Task settings 单独清）；主动更新关掉不停她自建排程。无人值守主动检查官方称严格只读。**她账号地区新加坡，不在首发四国，还够不着；扩到新加坡的时间未公布。**
 - **第四轮小变化：** 远程浏览器数据官方现写「一段时间不活跃后自动删」（时长未公布），不用等她手动清，但也别指望会话永久留着。
+- **第五轮（2026-12-28）：** 博客（Published 2026-12-14、Updated 2026-12-16）、Agent 帮助页（248 行）、任务页（523 行）、隐私中心（Last updated 2026-12-14，1,271 行）、限额页（517 行）口径均无变化，agent 仍未扩到新加坡；Agent 页补读：主动更新可同时跟踪至多 5 个已确认事项，关主动更新同时停 Agent 与 Text with Gemini、不删聊天历史/Memory/自建排程。**Gemini in Chrome auto browse 官方页本轮首读（237 行）**：经许可请 Password Manager 代填、Google 不分享密码给 Gemini in Chrome、许可可撤销、敏感动作（发信/改数据/提交表单/高敏感站点等）须确认；但只开美国/印度+Plus/Pro/Ultra+英文，她够不着，定性与任务模式相同——Google 密码库代填，不是 Gemini 保管箱。
 
 ---
 
@@ -195,8 +197,8 @@ Gemini Apps Privacy Hub（官方，2026-11-24 更新，2026-11-28 查阅）原�
 9. **技能还不全。** 官方明说：技能暂不支持 Canvas、Deep Research、Create video、Create music、Guided Learning 等；与 Gems 时代的默认工具也不全等。18 岁以下与工作/学校账号暂不能用技能。
 10. **技能指令正文无官方上限，但免费账号上下文只有 32k tokens。** 指令、技能文件与对话共用同一个上下文窗口；免费账号上，指令写得太长、文件挂得太多，会挤掉对话空间。描述限 1,024 字符是官方唯一公布的硬上限。技能总数上限官方未公布。
 11. **任务模式她能不能用上：条件已放宽，实测仍未做。** 官方现行说法是除 EEA、尼日利亚、瑞士、英国外所有支持地区都能用，无订阅一档也可用；她有 Pro（约到 2028 年 4 月）、账号地区新加坡，订阅与地区条件都已满足，但实际可用仍未在她账号上实测。任务还要求 History 开着、18+、个人账号。
-12. **Gemini in Chrome 与 Chrome 自动填充的关系未核实。** Chrome 的 Personal Intelligence 自动填充是浏览器功能；Gemini in Chrome 能不能让它代填登录密码、能不能读到密码库，本轮仍未核实（隐私中心 Gemini in Chrome 一节只写了页面内容与 URL 的收集，未提密码）。
-13. **1Password for Agents 后续会不会接 Gemini 未核实。** 第四轮营销页 9 家名单一手看全，仍无 Gemini；支持页 Published 更新为 2026-12-16，正文无变化；官方未表态后续。
+12. **Gemini in Chrome auto browse 已核实、她够不着（第五轮关闭未核实项）。** 官方页明说经许可可请 Google Password Manager 代填、Google 不把密码分享给 Gemini in Chrome；只开美国/印度、须 Plus/Pro/Ultra 与英文设备语言、逐步放量。她账号地区新加坡、用 Edge，这条路现在走不通；且密码仍在 Google 密码库，不算 Gemini 保管箱。
+13. **1Password for Agents 后续会不会接 Gemini 未核实。** 第五轮营销页 9 家名单仍无 Gemini（167 行，与第四轮一致）；支持页仍 Published December 16, 2026，正文无变化；她本机实测仍 `not_connected`；官方未表态后续。
 17. **Gemini agent 她还够不着（第四轮）。** 2026-12-14 先开美国/加拿大/澳大利亚/韩国，2027 年初扩更多国家，具体名单与日期未公布；限额表里 Ongoing agent chat & proactive updates 四档全打勾是套餐维度，不等于地区已开。
 14. **Antigravity CLI 对她是理论通路，未实测。** 官方确认读 `GEMINI.md`/`AGENTS.md`，但她本机装没装、Pro 订阅状态、CLI 版本均未核实。新增注意：规则文件里的 `@[label](path)` 会把目标文件内联进提示词，别拿它引含秘密的文件。
 15. **新增风险面（第三轮）：Agentic calling 与 Google Tasks 批量操作。** Gemini 代打电话时官方保证通话中不分享密码、银行卡与健康信息，通话记录不用于训练——但任务描述里别主动写密码；Google Tasks 里的批量操作无需她确认，提交任务前先想清楚。
@@ -232,10 +234,14 @@ Gemini Apps Privacy Hub（官方，2026-11-24 更新，2026-11-28 查阅）原�
 
 ---
 
-## 来源（逐条，一手来源优先；第四轮查阅日期 2026-12-18，第三轮及以前条目保留备查）
+## 来源（逐条，一手来源优先；第五轮查阅日期 2026-12-28，第四轮及以前条目保留备查）
 
 | 结论 | 来源 |
 |---|---|
+| **第五轮（2026-12-28）**：核心结论未变。博客 Published 2026-12-14/Updated 2026-12-16、Agent 页 248 行、任务页 523 行、隐私中心 Last updated 2026-12-14（1,271 行）、限额页 517 行、Gems 页 161 行、技能两页 293/189 行、个人情境 40 行，口径均与第四轮一致；agent 仍只开美/加/澳/韩 | Google 官方博客与 Gemini Apps Help 上列各页（2026-12-28 browser.open 全文重抓） |
+| Gemini in Chrome auto browse：经许可请 Password Manager 代填、Google 不分享密码给 Gemini in Chrome、许可可撤销；只开美国/印度、Plus/Pro/Ultra、英文设备语言 | Gemini Apps Help「Ask Gemini in Chrome to complete tasks for you with auto browse」https://support.google.com/gemini/answer/16821166（2026-12-28 browser.open 全文 237 行，本轮首读） |
+| Antigravity Rules 373 行：新增模块化全局规则 `~/.gemini/config/rules/*.md`、累积注入、manual 触发 CLI 不支持；24,000 字节/20,000 token 不变 | Antigravity 官方文档「Rules」https://antigravity.google/docs/rules（2026-12-28 browser.open 全文） |
+| 1Password 营销页 9 家仍无 Gemini（167 行）；支持页仍 Published December 16, 2026；她状态 `not_connected` | https://1password.com/personal-ai-agent-integrations 与 https://support.1password.com/1password-for-agents/（2026-12-28 browser.open 全文）；本机 `/opt/hatch/bin/onepassword status` 实测 2026-12-28 |
 | **第四轮（2026-12-18）**：新 Gemini agent 2026-12-14 发布，先开美国/加拿大/澳大利亚/韩国、2027 年初扩更多国家；经许可可用 Password Manager 登录且不暴露密码；后台网页工作跑硬件隔离虚拟机；任务已在 190+ 国家免费 | Google 官方博客《Google introduces the new proactive Gemini agent》https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/（Published 2026-12-14，2026-12-18 browser.open 全文 138 行） |
 | Agent 帮助页：要求 History 开+任务模式开+Personal Intelligence 连 Workspace；逐步放量；Always allow 同时作用于 agent 与任务线程；删 agent 历史不删远程浏览器/电脑数据；主动更新关掉不停自建排程 | Gemini Apps Help「Use & manage your agent in Gemini Apps」https://support.google.com/gemini/answer/19051148（2026-12-18 browser.open 全文 248 行） |
 | 隐私中心 Last updated 2026-12-14（隐私声明仍 2026-11-16）；新增 proactive help 节：后台检查聊天/任务/记忆/已连接应用，主动更新进 History，关掉不删 History/远程数据/自建排程，删 History 关不掉它；远程数据不活跃一段时间后删 | Gemini Apps Help「Gemini Apps Privacy Hub」https://support.google.com/gemini/answer/13594961（2026-12-18 browser.open 全文 1,271 行，任务/主动节逐段读过） |
@@ -264,8 +270,8 @@ Gemini Apps Privacy Hub（官方，2026-11-24 更新，2026-11-28 查阅）原�
 - **技能指令正文的字符上限**：官方只公布了描述限 1,024 字符；指令正文本身的上限未公布。Gem 指令框同样未公布上限，社区流传约 4,000 字符（9to5Google 2026，经第三方转述），未用官方原文核对。
 - **技能总数上限**：官方帮助页「Is there a limit to the number of skills I can make?」一问折叠未展开，本轮未核实。
 - **技能文件的实际读取方式**：官方只列了支持格式（含 `.env`）与 100 MB 上限；模型何时读、读不读 `.env` 原文、共享者看到的是否原文，未逐项核实。核实前一律按「传了就等于发了」处理。
-- **Gemini in Chrome 能否触发 Chrome 自动填充**：Chrome 的 Personal Intelligence 自动填充是浏览器功能；Gemini in Chrome 能不能让它代填登录密码、能不能读到密码库，本轮仍未核实（隐私中心 Gemini in Chrome 一节只写页面内容与 URL，未提密码）。
-- **1Password for Agents 后续是否接 Gemini**：第四轮营销页 9 家名单已一手看全、仍无 Gemini；官方未表态后续，下一轮再看。
+- ~~Gemini in Chrome 能否触发 Chrome 自动填充~~：第五轮已由官方 auto browse 页核实（经许可代填、Google 不分享密码），见第 ⑤ 节第 12 条；她地区够不着。
+- **1Password for Agents 后续是否接 Gemini**：第五轮营销页 9 家名单仍无 Gemini；官方未表态后续，下一轮再看。
 - **Gems 是否已在她账号上真移除、转过来的技能形态**：移除日已过但帮助页无完成公告，她账号未实测。
 - **Gemini agent 扩到新加坡的时间、主动检查只读的实际执行**：官方只写 2027 年初扩更多国家；只读为官方设计说法，未实测。
 - **任务模式她能不能用上**：官方现行说法已放宽（除 EEA、尼日利亚、瑞士、英国外所有支持地区、无订阅一档也可用）；她的账号地区是新加坡、人在国内，实际可用性仍未在她账号上实测；Password Manager 代填时模型是否可见值，官方只写「代填」，未明说，按机制理解为值不进对话，仍标未核实。
@@ -274,4 +280,4 @@ Gemini Apps Privacy Hub（官方，2026-11-24 更新，2026-11-28 查阅）原�
 
 ---
 
-*草稿状态：**第四轮复查已更新（2026-12-18）**。一轮 2026-11-18；第二轮 2026-11-28；第三轮 2026-12-08；第四轮：Gems 移除日 2026-12-17 已过（帮助页无完成公告）、新 Gemini agent 2026-12-14 先开美/加/澳/韩她还够不着、隐私中心更新 2026-12-14 新增主动更新节、1Password 9 家名单仍无 Gemini。核心结论未变：Gemini 仍无保管箱。推送等玖玖在聊天里点头。*
+*草稿状态：**第五轮复查已更新（2026-12-28）**。一轮 2026-11-18；第二轮 2026-11-28；第三轮 2026-12-08；第四轮 2026-12-18；第五轮：官方各页口径无变化、agent 未扩新加坡、Gemini in Chrome auto browse 代填面补实但只开美/印她够不着、Antigravity 新增模块化全局规则、1Password 9 家仍无 Gemini 且她仍未连接。核心结论未变：Gemini 仍无保管箱。按 2026-12-25 规则直接推仓。*
