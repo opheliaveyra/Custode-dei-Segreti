@@ -27,7 +27,7 @@
 | 6 | OpenClaw | 原生带「引用式保管箱」（SecretRef），但只管模型 API Key 等技术凭据，不管网站登录密码；内置 Store 未加密 | 2026-12-26（第五轮） | [openclaw.md](openclaw.md) |
 | 7 | Operit 与安卓端 Agent（含 dsh） | Operit 没有保管箱，模型 Key 明文存应用私有 DataStore；dsh 只有半个（只管模型 Key，只写不读） | 2026-12-27（第五轮） | [operit-dsh.md](operit-dsh.md) |
 | 8 | Gemini（Gems → Skills） | 没有保管箱；Gems 已于 2026-12-17 移除、Skills 接班；任务模式有官方登录面（Google Password Manager 经许可代填） | 2026-12-28（第五轮） | [gemini.md](gemini.md) |
-| 9 | 通用 MCP 客户端 | MCP 没有保管箱，它的答案是接口约束：工具只办事、不回传秘密；elicitation 问不到人时必须停（fail-closed） | 2026-12-19（第四轮） | [mcp-clients.md](mcp-clients.md) |
+| 9 | 通用 MCP 客户端 | MCP 没有保管箱，它的答案是接口约束：工具只办事、不回传秘密；elicitation 问不到人时必须停（fail-closed）；错误消息同样不得回传秘密 | 2026-12-29（第五轮） | [mcp-clients.md](mcp-clients.md) |
 | 10 | 浏览器 Agent（Browser Use / Browserbase 等） | 真保管箱只有 1Password 个人版代填（扩展直接填页、模型看不见值）；Browser Use Secure Tokens 是私测托管代填，不算用户保管箱 | 2026-12-20（第四轮） | [browser-agents.md](browser-agents.md) |
 
 ## 复查方式

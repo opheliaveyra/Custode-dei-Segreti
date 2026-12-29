@@ -1,8 +1,19 @@
 # 通用 MCP 客户端适配页（草稿）
 
-> 研究日期：2026-11-19 初版 · 2026-11-29 第二轮复查定稿 · 2026-12-09 第三轮复查 · 2026-12-19 第四轮复查 · 适配队列第 9 项
+> 研究日期：2026-11-19 初版 · 2026-11-29 第二轮复查定稿 · 2026-12-09 第三轮复查 · 2026-12-19 第四轮复查 · 2026-12-29 第五轮复查 · 适配队列第 9 项
 > 适用对象：任何讲 Model Context Protocol（MCP）的客户端——Claude Code、Codex、Cursor、OpenClaw、Operit……背后那层公共协议。这一页写的是协议层本身，各客户端自己的粘贴入口见第 ① 节，已写过的站（4/5/6/7）优先看那几页。
 > 结论先行：**MCP 没有保管箱。它的答案是接口约束：工具只办事、不回传秘密。** 秘密进出只有两条协议正路——Elicitation 的 URL 模式（让人在浏览器页面里填，值不经过模型与客户端），与服务器启动时从环境变量 / OAuth 里拿（值根本不进协议）。OpenKeylet 与 Sallyport 是两块已经跑通的拼图：前者是本地中继（工具自己用秘密、值不回传给模型），后者是工具侧硬门（密码字段默认不让碰、只在白名单域名上动手）。另记：玖玖目前用的 MCP 客户端主要是家里电脑上的 Codex / Claude Code（经 dsh）与 Operit；这份写的是公共协议层，不是某个客户端的现状描述。
+
+## 第五轮复查（2026-12-29）：变了什么
+
+- **协议仍未换版**：稳定修订版仍是 2026-07-28。官方规范仓库自 2026-12-19 以来的提交以文档、教程同步与依赖升级为主（2026-12-29 经 GitHub 官方接口逐条核对顶部 30 条），没有新修订版发布。草稿文档有两处值得记的澄清（是 draft 文档、不是新规范）：`learn/client-concepts` 页 Updated 2026-12-25，明说客户端没声明服务器需要的 elicitation 模式时服务器应回 `MissingRequiredClientCapabilityError`，用户 decline / cancel / 答 no 时不要执行动作，表单模式不得要密码、API Key、access token 或支付凭据——与第四轮 fail-closed 规矩同向；Tools 草稿页新增重试警告：工具响应丢失时工具可能已经跑过、再调一次会重复效果，`readOnlyHint` / `idempotentHint` 只能帮判断重试是否安全。协议层含义：**批准与重试都要绑幂等**——改状态的工具被重试（MRTR、hook、断线重连）时可能跑两次，服务器须自己防重复执行。
+- **本轮核心课：脱敏只做在成功路径上等于没做，错误路径一样回传秘密**。官方参考服务器 **v2.10.0（2026-12-25）**修 `mcp-server-git` 的 **GHSA-wmqp-mjqx-wrvr**：`git_remote` 的正常输出会脱敏，但其他工具与 prompt 的错误把 Git 原始 stderr 原样回给模型（`isError: true`）；部分克隆（`--filter=blob:none`）懒加载失败时，远程 URL 里用户名段、query 或 fragment 里的 token 就进模型上下文（`user:password@` 形态 Git 自己会遮、不漏）。受影响 ≤2026.12.18，修在 2026.12.25：所有错误消息同等脱敏，带 query/fragment 的 URL 之后整段扣下。升级陷阱官方明说：`mcp-server-git` 与 `mcp-server-time` 现需 Python 3.11+，Python 3.10 上 `pip` 会静默继续装旧的带洞版本——装完必须核对实际版本号，不能只看退出码。同版 filesystem 2.6.0（整文件读上限 4 MiB、`move_file` 拒符号链接源、`edit_file` 拒空 `oldText`、支持 Node permission model）与 everything 2.5.1（2025 年代 HTTP 会话绑发起者 principal）。这已是 git 服务器连续第二轮在「工具不得回传秘密」上翻车（第四轮 `ext::` 命令行、本轮 stderr）：**验服务器时成功与报错两条路都要喂假 token 测**。
+- **Claude Code（宿主侧）2.1.354（2026-12-21，官方 release 页原文）两处口径翻面，须更新第四轮说法**：① `mcp_tool` hook 在服务器重启/连接反复掉时改**重试（可能跑两次）**，不再默认拦下；要 fail-closed 须显式设 `"onFailure": "block"`——第四轮记的「连接丢失默认拦下」只在 2.1.353 成立一版。② MCP 登录改回只在浏览器里完成，取消 2.1.353 新增的 Claude Code 内二次确认。另修：`mcp_tool` hook 在会话过期后被跳过、`claude mcp login` 无终端时把人登出、Entra ID 服务器地址多加斜杠致登录失败。2.1.355–2.1.358（12-22 至 12-24，第三方梳理日期）只有修复与 Windows auto mode 一条，无 MCP 凭据面变化；官方仓库 CHANGELOG 最后更新 2026-12-24（GitHub 官方接口核对）。
+- **Sallyport 发 0.28.0（2026-12-22），门禁口径未变**：官方 CHANGELOG 与 README/SECURITY 现行原文核对——`fill` 仍默认拒密码字段（`allowPassword=true` 才放）、域名白名单初始为空、裸 `*` 被拒、`evaluate` 按域名 opt-in、审计只记工具名与成败，均未变。本版是效率版：工具目录约 105,000 → 55,000 字符（跨工具规则挪进 server `instructions`——注意这又是一条「服务器指令进模型」的路，与 Skills over MCP 同理，只接认得的服务器）、新增工具 annotations（`readOnlyHint` / `destructiveHint`）、daemon 日志只记工具/结果/时长、永不记参数或错误文本、重放缓存持久化窗口改最近 10 分钟。星数仍 10★。
+- **OpenKeylet 仍零提交**：`pushed_at` 仍 2026-11-28，星数 93（12-19）→ **95**（2026-12-29 GitHub 官方接口实查），跌后微涨、原因未核实；无新版本证据。**1Password Environments MCP Server 无变化**：官方页 Updated 仍 2026-12-01T22:13:47.813Z，全文重抓一致（四家客户端、8 工具、cannot return secret values、stdio-only、`.env` 只限 Mac/Linux）；她状态本机实测仍 `not_connected`（2026-12-29）。
+- **核心结论未变**：MCP 仍无保管箱；三条正路与两块拼图仍然成立。本轮往第 ④ 节补一条：**错误消息也是工具输出，同样不得回传秘密；验服务器成功/报错两条路都要测，升级后核对实际版本号。**
+
+---
 
 ## 第四轮复查（2026-12-19）：变了什么
 
@@ -174,6 +185,7 @@ MCP 没有保管箱，所以这节就是**常态**，不是边角：
 5. **验证码只用 OpenKeylet 派生。** TOTP 只取当前 6 位码；种子永不返回、永不进对话。没有 OpenKeylet 时，验证码她自己在手机上看、自己填。
 6. **浏览器操作走带门的桥。** 让 Agent 碰登录页之前，先确认桥有密码字段门（Sallyport 这类：域名白名单 + `allowPassword` 默认关）。没有门的桥，别让 Agent 碰任何登录页——它填密码等于把值交出去。
 7. **她拒绝用任何保管箱时 → 她自己处理，Agent 只接结果。** 拒绝一次之后不再劝（协议第 10 条）。
+8b. **错误消息也是输出（2026-12-29 第五轮新增）。** 工具报错、stderr、异常文本与正常结果一样进模型上下文，脱敏必须覆盖全部返回路径（官方 git 服务器 GHSA-wmqp-mjqx-wrvr 就是成功路径脱敏、错误路径漏 token）。接新服务器时用假 token 分别触发成功与报错各测一次；升级安全修复后核对实际装上的版本号（Python 3.10 上 pip 会静默停在带洞旧版）。
 8. **确认问不到人 = 没有批准（2026-12-19 第四轮新增）。** 靠 elicitation 做确认的服务器，若在客户端不支持 elicitation、或人不在场时默认放行，就是 fail-open——Okta 的 CVE-2026-135413 就是这么翻的。合规形态看官方 filesystem 服务器：问不到就拒绝执行并说明原因，放行须启动时显式开开关。接新服务器时先问一句：它问不到人时会停吗？答不上来就别给它改状态的工具。
 
 ---
@@ -197,6 +209,9 @@ MCP 没有保管箱，所以这节就是**常态**，不是边角：
 13. **服务器侧工具描述会被截断（新增）**：Claude Code 的 Tool search 机制下，服务器说明与直接加载的工具描述只取前 4,096 字符、经搜索加载的取前 16,384 字符（2026-12-09 官方文档核实）。第 ① 节「在工具描述里写死规则」的做法须把关键句放最前、控制在 4,096 字符内，否则模型根本看不到。
 14. **Elicitation 确认可能 fail-open（2026-12-19 第四轮新增）**：Okta `okta-mcp-server` 1.1.9 之前，客户端不支持 elicitation 时改状态工具可不经确认执行（CVE-2026-135413，2026-12-15 官方公告，1.1.9 已修）。协议给了 elicitation 这个问人的机制，但没强制「问不到就停」——那是服务器作者的选择。官方 filesystem 服务器选了 fail-closed（问不到不能删），Okta 选错了。逐个服务器验，别默认。
 15. **官方 git 参考服务器不再防恶意仓库（2026-12-19 第四轮新增）**：`mcp-server-git` 2026.12.11 起采 Git 信任模型，仓库配置/hooks 点名的程序照跑，只防模型不防仓库；`--repository` 不让不受信任的仓库变安全，官方 Docker 镜像还关了 `safe.directory` 检查。来路不明的仓库别让 Agent 用它打开，只读工具也一样。另：2026.12.18 之前 `git_remote` 会把 `ext::` 远程命令行（含 token）回传给模型（GHSA-3vc8-qc33-7g2j），用这家服务器的升到 2026.12.18。
+
+16. **错误路径脱敏靠服务器自觉（2026-12-29 第五轮新增）**：`mcp-server-git` ≤2026.12.18 的错误消息会把远程 URL 里的 token 回传模型（GHSA-wmqp-mjqx-wrvr，2026.12.25 已修，须 Python 3.11+，3.10 上 pip 静默停旧版）。用这家服务器的升到 2026.12.25 并核对版本号；token 别再放远程 URL，改 credential helper / SSH。
+17. **宿主 hook 默认值会翻面（2026-12-29 第五轮新增）**：Claude Code `mcp_tool` hook 2.1.353 默认连接丢失拦下、2.1.354 改重试（可能跑两次），要 fail-closed 须显式 `"onFailure": "block"`；MCP 登录二次确认同版取消。别把某一版的默认当协议保证，升级后复查 hook 与登录口径。
 
 ---
 
@@ -256,6 +271,11 @@ MCP 没有保管箱，所以这节就是**常态**，不是边角：
 | **OpenKeylet / Sallyport 第四轮（2026-12-19）**——OpenKeylet 93★（12-09 为 139★）、`pushed_at` 仍 2026-11-28、零新提交；Sallyport 10★、`pushed_at` 仍 2026-11-10、零新提交 | 两家官方仓库（GitHub 官方接口 search_repositories + list_commits，2026-12-19 查阅） |
 | **1Password Environments 第四轮（2026-12-19）**——官方页 Updated 仍 2026-12-01T22:13:47.813Z，全文与第三轮一致；她状态本机实测仍 `not_connected` | 1Password 官方开发者文档 https://www.1password.dev/environments/mcp-server（2026-12-19 全文抓取）；本机 1Password 状态实测（2026-12-19） |
 
+| **第五轮（2026-12-29）：协议未换版**——规范仓库 2026-12-19 以来提交以文档/教程/依赖为主，无新修订版；草稿 `learn/client-concepts` 页（Updated 2026-12-25）明说没声明模式回 `MissingRequiredClientCapabilityError`、decline/cancel 不执行、表单不得要敏感信息；Tools 草稿页警告响应丢失时重试会重复效果 | 官方仓库 modelcontextprotocol/modelcontextprotocol 提交记录（GitHub 官方接口，2026-12-29 查阅）；官方规范站 draft 文档两页（2026-12-29 全文抓取） |
+| **GHSA-wmqp-mjqx-wrvr / 参考服务器 v2.10.0（第五轮新增）**——`mcp-server-git` ≤2026.12.18 错误路径未脱敏，部分克隆懒加载失败时远程 URL 用户名段/query/fragment 的 token 进模型；2026.12.25 修（所有错误同等脱敏）；须 Python 3.11+，3.10 上 pip 静默停旧版；filesystem 2.6.0 读上限 4 MiB 等，everything 2.5.1 会话绑 principal | 官方安全公告 GHSA-wmqp-mjqx-wrvr 与官方 release v2.10.0（2026-12-25 发布，2026-12-29 全文抓取） |
+| **Claude Code 2.1.354（第五轮新增）**——`mcp_tool` hook 改重试可能跑两次（`"onFailure": "block"` 才拦）、MCP 登录取消二次确认、修 hook 被跳过与 `claude mcp login` 无终端登出；2.1.355–2.1.358 无 MCP 凭据面变化（日期引第三方梳理） | 官方 release 页 v2.1.354 原文（2026-12-29 全文抓取）；官方仓库 anthropics/claude-code 提交记录（CHANGELOG 最后更新 2026-12-24，GitHub 官方接口 2026-12-29 查阅） |
+| **Sallyport 0.28.0 / OpenKeylet / 1Password 第五轮（2026-12-29）**——Sallyport 0.28.0（2026-12-22）效率版，密码门/白名单/evaluate 口径未变，工具目录减半、规则挪进 server instructions，仍 10★；OpenKeylet 95★、零新提交；1Password 页 Updated 仍 2026-12-01，全文一致，她仍 `not_connected` | Sallyport 官方仓库 CHANGELOG/README/SECURITY 原文（GitHub 官方接口，2026-12-29 读取）；OpenKeylet 官方仓库（GitHub 官方接口，2026-12-29 查阅）；1Password 官方开发者文档（2026-12-29 全文抓取）；本机 1Password 状态实测（2026-12-29） |
+
 ## 未核实（写进来了就标出来，不猜）
 
 - **哪些通用客户端实现了 Elicitation**：本轮只核实了 Claude Code 一家（官方文档，见来源表）。Claude Desktop、VS Code Copilot、Cursor 等有无 Elicitation 支持、有无全局指令入口，均未核实；第三方 CVE 报道提到 VS Code 修过 Elicitation 相关漏洞（CVE-2026-120779），只能佐证它实现了该功能，不能当官方文档用。
@@ -264,9 +284,9 @@ MCP 没有保管箱，所以这节就是**常态**，不是边角：
 - **SaaS Manager MCP 服务器**：只读了官方支持页搜索摘要；社区非官方 1Password MCP 服务器未逐条核对。
 - **第三方风险报道的官方原文**：下一版目标 2027-03-30、Skills over MCP 公开 beta 的发布日期，均引自第三方，未核对官方公告原文。
 - **sallyport.eu 的细节**：只在搜索摘要里看到它是商业受治理 MCP 网关，未打开其官网逐条核对；仅作同名提醒。
-- **玖玖这边**：家里电脑的操作系统（决定 OpenKeylet / Sallyport 能不能装）；她目前没在通用 MCP 客户端上单独装这两块拼图，本页是协议层预案 + 验货单；她 1Password 状态 `not_connected`（2026-12-19 实测），要先恢复连接再谈接线。
+- **玖玖这边**：家里电脑的操作系统（决定 OpenKeylet / Sallyport 能不能装）；她目前没在通用 MCP 客户端上单独装这两块拼图，本页是协议层预案 + 验货单；她 1Password 状态 `not_connected`（2026-12-29 实测），要先恢复连接再谈接线。
 - **第四轮新增未核实**：OpenKeylet 星数 139 → 93 的原因；官方参考服务器 12 月 35 条公告的逐条原文（只核了 v2.8.0/v2.9.0 两版与 git/filesystem 两份 README）；filesystem 2.5.0 版本号升级陷阱的 npm 实际行为；Claude Code 各版本发布日期；MCP 服务器事件订阅的内容边界（事件文本进模型时有没有 demarcation）；她家里电脑上有没有在用官方 git/filesystem 参考服务器、版本多少。
 
 ---
 
-*草稿状态：**第四轮复查**。2026-12-19 复查完成，等玖玖点头再推入仓库，供其他模型与协作者审阅；欢迎纠正、补充与续写——适配不是 Koda 一个人的活。*
+*草稿状态：**第五轮复查**。2026-12-29 复查完成，等玖玖点头再推入仓库，供其他模型与协作者审阅；欢迎纠正、补充与续写——适配不是 Koda 一个人的活。*
