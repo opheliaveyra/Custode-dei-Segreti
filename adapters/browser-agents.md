@@ -1,7 +1,7 @@
 # 浏览器 Agent 适配页（草稿）
 
 > 研究日期：2026-11-20 · 适配队列第 10 项（第一轮最后一站）
-> **第二轮复查：2026-11-30 完成。第三轮复查：2026-12-10 完成。第四轮复查：2026-12-20 完成，第四轮至此走完（10/10）。**
+> **第二轮复查：2026-11-30 完成。第三轮复查：2026-12-10 完成。第四轮复查：2026-12-20 完成。第五轮复查：2026-12-30 完成，第五轮至此走完（10/10）。**
 > 适用对象：Browser Use（开源库 + 云端）与 Browserbase（云端浏览器）这两类浏览器 Agent，以及接在它们上面的 1Password Secure Agentic Autofill。这一页写的是「模型在浏览器里替你登录」这个场景——全轮唯一一个密码必须进到页面里的站。
 > 结论先行：**浏览器 Agent 是全轮唯一「真保管箱」离玖玖最近的一站，但只走对了路才算。** 1Password 个人版 Agentic Autofill（2026-11 刚上 Browser Use）是真保管箱：密码由 1Password 扩展直接填进页面、模型从头到尾看不见值，一次批准 30 天内可复用。走错路的样子也很清楚：Browser Use 自带的 `sensitive_data` 只是占位符 + 文本脱敏，不是保管箱——值以明文躺在写代码的人手里，模型写的代码能读到它，截图也能把它拍进上下文；服务账号模式下 Agent 直接拿到值。另记：玖玖目前没有 1Password 账号（2026-11-13 实测 `not_connected`）、没有 Browser Use / Browserbase 账号，本页是预案；她今天能直接用的只有「自己登一次、会话留给 Agent 复用」那条路。
 
@@ -11,6 +11,8 @@
 
 
 > **第四轮复查更新（2026-12-20）：核心结论未变——真保管箱仍只有 1Password 个人版，Secure Tokens 仍是私测托管代填；但补上三处漏记、关掉两条未核实。** ① **Secure Tokens 文档 2026-12-16/17 更新补全硬上限**：安全链接寿命 60 秒–24 小时（`expiresIn`，第三轮未核实项就此关闭）、token 寿命 60 秒–4 小时（`ttl`）、浏览器内秘密最长 4 小时、值上限 4,000 字节、像银行卡号的值直接拒绝、太短的密码做不成 token；EU 部署与零数据保留项目不可用，`customProxy`/`externalBrowser` 不可与之同用；1Password 来源不能加 `category`——即不能把 1Password 字段再 token 化，两条路不能叠。另记两个新风险面：压缩请求体 relay 不读、token 原样通过（登录会失败但不漏真值）；所有项目共用 `secure.browser-use.com` 一个源，密码管理器可能把为别的请求存的登录提示出来，录入时须核对主机清单。② **Browser Use 1Password 页 2026-12-16 改版精简（85 行）**：服务账号对照表措辞由「The agent receives the value」改为「Typed by our server」——服务器在 Agent 按别名请求时把值打进聚焦字段，模型不直接拿到值，但值一进页面就对页面与 CDP 可见（云端 Secrets 页同日版原话），定性不变、仍不是保管箱；安全问题别名新增：纯非拉丁文字（如中文）的问题标题在 V4 只得到 `<item>_answer`，同条目多个中文问题须改英文标题才分得开。③ **补记 Browserbase Secrets（Functions 用，前三轮漏了）**：2026-11-13 上线，客户端 HPKE 加密 + AWS KMS 二次加密、查/列只回元数据，但运行时 Function 代码从 `context.secrets` 直接读明文——是开发者秘密存储，不是个人保管箱，个人网站密码别往里搬。④ **Browserbase Contexts「服务端加密」关闭未核实**：本轮抓到的 Contexts 原文（231 行）明写「Contexts are uniquely encrypted at rest」；传输加密与谁能看仍未核实。合并 Contexts 只复制未分区 cookie，不复制完整 profile。⑤ **Browser Use 权限页（2026-12-16，early access）**：受限 API key / OAuth 客户端可按 `resource:action` 切权限，`integrations:use` 管运行能否用 1Password 秘密、`secrets:create/read` 管安全链接、`browsers:connect`（拿控制票据/live view 链接）标 Sensitive；另有 `passkeys:read/update` 两项权限（passkey 设备请求），功能细节未核实。⑥ 开源版仍钉 **1.0.12**、开源 Secrets 页仍 2026-11-17 版无变化；Browserbase Agentic Autofill 页仍 2026-12-02 版，认证页 2026-12-15 更新新增 passkey 虚拟认证器绕法与 Emails 私测（魔法链接/邮箱码 Agent 可读，见 ⑤）；1Password 支持页 Published 更新为 2026-12-16、口径未变，市场页文本抓取仍只返回标题；她 1Password 状态本机实测仍 `not_connected`（2026-12-20）。
+
+> **第五轮复查更新（2026-12-30）：核心结论未变——真保管箱仍只有 1Password 个人版；但 Secure Tokens 从私测转公开 beta，可用性口径多处翻面。** ① **Secure Tokens 公开 beta**（概览/reference 更新 2026-12-29）：每个项目都能用，不再要申请；EU 部署可用（secure.eu.browser-use.com、法兰克福 relay）；零数据保留项目不再一律不可用——独立浏览器内联值与带 `browserId` 的安全链接可用，Agent 运行内联值须激活时保留 **Secrets**，无 `browserId` 的安全链接仍 403。② **入口统一为 `secureTokens` 字段**：内联与安全链接同列，运行中/浏览器运行中可追加秘密（新端点）；旧写法（纯 ID 字符串、`secretBindings` 带 `category`）已弃用；TypeScript SDK 3.16 之后版本已有类型（第三轮「SDK 无方法」作废）；`secretBindings` 降为旧字段，只留给一次性码、太短密码、1Password 字段、定时运行与 `externalBrowser`。③ **customProxy 从不可用改可用**（relay 经代理出站；但解密 HTTPS 的代理若被 relay 信任其 CA，能读到真值；`ignoreCertErrors` 仍不可）；`externalBrowser` 与定时运行仍不可；银行卡类别仍未开放。④ Browser Use 1Password 页 2026-12-27 更新、云端 Secrets 页 2026-12-28 更新，口径与第四轮一致（个人版 ZDR 不可用、服务账号 ZDR 须保留 1Password 且仅美国）；开源 Secrets 页仍 2026-11-17 版；Browserbase Contexts 仍 2026-11-23 版、Agentic Autofill 仍 2026-12-02 版；她 1Password 本机实测仍 `not_connected`（2026-12-30）。定性不变：Secure Tokens 仍是模型不可见的托管代填，真值经 Browser Use Cloud 检查/加密保存、relay 内存持有，不是她自己的保管箱。
 
 ---
 
@@ -64,7 +66,7 @@
 | **Browser Use `sensitive_data` 占位符**（开源库） | 写代码的人（字典明文） | **名义上看不见，实际上拦不住**——见下文信任模型 | 写代码的人说了算 | 不是保管箱，是脱敏机制 |
 | **云端 V4 secret bindings**（2026-11-30 新增，见 D 节） | 写调用的人（内联值或 1Password 字段绑定） | **看得见**——官方明说填进去后值对页面与 CDP 可见 | 按次：绑定只属于当次运行，下次要重传 | 不是保管箱，是「别名 + 域名限定」的脱敏机制 |
 | **Browserbase Secrets**（Functions，2026-12-20 补记） | Browserbase（HPKE + AWS KMS 加密存储） | **Function 代码看得见**——运行时从 `context.secrets` 读明文；查/列只回元数据 | 按 Function 挂载，挂了就能读 | 开发者秘密存储，不是个人保管箱 |
-| **Browser Use 云端 Secure Tokens**（2026-12-10 新增，private beta，见 D2 节） | Browser Use Cloud（加密保存/密封）+ relay（浏览器存活期内存持有） | **看不见**——Agent、页面、截图、CDP 只拿到同形状假 token，relay 出站时才换真值 | 安全链接一次性提交、只属于一次运行/一个浏览器；页面会显示哪些主机将收到值 | 模型不可见的托管代填，**不是用户自己的保管箱**；私测中 |
+| **Browser Use 云端 Secure Tokens**（2026-12-10 新增；2026-12-30 复查已转公开 beta，见 D2 节） | Browser Use Cloud（加密保存/密封）+ relay（浏览器存活期内存持有） | **看不见**——Agent、页面、截图、CDP 只拿到同形状假 token，relay 出站时才换真值 | 安全链接一次性提交、只属于一次运行/一个浏览器；页面会显示哪些主机将收到值 | 模型不可见的托管代填，**不是用户自己的保管箱**；公开 beta |
 
 ### B. 1Password 个人版 Agentic Autofill：值不进模型的那条路（2026-11-30 重抓原文，1Password 页 2026-11-27 更新）
 
@@ -95,7 +97,7 @@
 - **服务账号版的新写法**：也可整 vault 传 `opVaultId`（每条凭据只许填在它自己 1Password 条目上存的网站），或逐字段绑定（`integrationId` / `vaultId` / `itemId` / `fieldId`，TOTP 字段解析为当前码）；vault 字段与显式绑定共用 20 个上限；项目里必须恰好一个激活的 1Password 集成；零数据保留项目不可用。**新增风险面**：安全问题答案也会传给 Agent（按问题名作别名），别在 vault 里存「能当密码用的答案」还指望 Agent 看不见。
 - **旧版 V2**：仍用 `secrets` / `allowed_domains` 字段（支持 `*.example.com` 通配符），只留给现有 V2 集成，别往 v4 调用里传。
 
-### D2. Secure Tokens：真值不进浏览器的托管代填（2026-12-10 新增，private beta）
+### D2. Secure Tokens：真值不进浏览器的托管代填（2026-12-10 新增；2026-12-30 复查转公开 beta）
 
 官方云端 Secrets 页（2026-12-10 更新）新增一句：想让值不进浏览器，用 Secure Tokens（private beta）。官方 Secure Tokens 页与 quickstart（均 2026-12-10 更新）原文要点：
 
@@ -104,7 +106,8 @@
 - **谁能看见真值（官方安全模型原话大意）**：录入的人（或内联时你的代码）；Browser Use Cloud（检查后只以加密形式保存或为 relay 密封，带 `browserId` 的安全链接立即密封、不留其他副本）；relay（浏览器存活期间内存持有，不把值/token/请求体写日志）；规则内站点在被允许的请求里。看不见：安全链接模式下的你的代码（无 API 能返回值）、Agent 与模型及其记录、页面与脚本、CDP、live view、截图、录制、代理（只带密封值）、规则外主机。
 - **边界与风险（官方明说）**：token 本身不是秘密，但在其浏览器内不无害——凡能让该浏览器向规则内主机发请求的一方，在秘密存活期间都能在那里使用真值；其他浏览器里同一串只是文本。站点若把请求内容回显在响应里，响应带真值，页面/Agent/CDP 就能读到——用精确 `path` + 精确主机（不用通配）收窄。安全链接谁拿到谁能一次性提交值、但读不回值，只发给登录本人，页面会显示将收到值的主机供核对。银行卡类别尚未开放。TypeScript/Python SDK（`browser-use-sdk` 3.14）尚无安全链接方法与新字段类型，示例直调 REST API，须用已进 beta 的项目的 API key。
 - **2026-12-16/17 文档补全（第四轮）**：安全链接寿命 `expiresIn` 60 秒–24 小时、token 寿命 `ttl` 60 秒–4 小时、浏览器内秘密最长 4 小时、单值上限 4,000 字节；像银行卡号（13–19 位且校验位有效）的值拒绝、太短的密码做不成 token；EU 部署、零数据保留项目不可用，`customProxy`/`externalBrowser` 不可同用、带秘密的浏览器不用 HTTP/3；1Password 来源不能加 `category`（不能叠 token 化）；创建/读取/使用安全链接须同一把 API key。交换规则细节：只换 body（限四种类型、≤64 KiB）、ASCII header、带 `path` 规则时的 URL/Referer；压缩请求体不读、token 原样通过；relay 拒绝时浏览器只看到网络错误、不说明原因。所有项目共用 `secure.browser-use.com` 源，密码管理器可能提示为别的请求存的登录。
-- **定性**：这是继 1Password 个人版之后本站第二条「模型看不见值」的路，且安全链接形态实现了协议要的「安全录入」（人不把密码发进聊天、代码也拿不到）。但它不是用户自己的保管箱：真值要交给 Browser Use Cloud 检查/加密保存、relay 内存持有，信任与可用性都押在服务商，且私测、无 SDK、一次一链接。推荐序：已有 1Password 个人版仍优先它；没有保管箱、又必须让云端 Agent 登录时，Secure Tokens 安全链接排在服务账号/`sensitive_data`/普通 bindings 之前；会话复用（E 节）仍排最前。
+- **2026-12-29 文档改版（第五轮）**：公开 beta、每项目可用；EU 部署可用（EU 主机与 EU key、法兰克福 relay）；ZDR 分情形可用（见页首第五轮块）；入口统一 `secureTokens` 字段，运行中可追加，旧写法弃用，TS SDK 3.16 后有类型；customProxy 可用（解密代理信任 CA 时能读真值，`ignoreCertErrors` 不可）；`externalBrowser`/定时运行仍不可；`secretBindings` 降为旧字段。硬上限与安全模型其余口径（链接/token 寿命、4,000 字节、卡号拒绝、回显风险、共用 secure 源）与第四轮一致。
+- **定性**：这是继 1Password 个人版之后本站第二条「模型看不见值」的路，且安全链接形态实现了协议要的「安全录入」（人不把密码发进聊天、代码也拿不到）。但它不是用户自己的保管箱：真值要交给 Browser Use Cloud 检查/加密保存、relay 内存持有，信任与可用性都押在服务商，且仍是 beta、一次一链接。推荐序：已有 1Password 个人版仍优先它；没有保管箱、又必须让云端 Agent 登录时，Secure Tokens 安全链接排在服务账号/`sensitive_data`/普通 bindings 之前；会话复用（E 节）仍排最前。
 
 ### E. 会话复用：自己登一次，Agent 接着用（两家都有，保管箱的平替）
 
@@ -153,10 +156,10 @@
 6. **1.0 是重写，旧写法会炸；且要用 1.0.3+。** 2026-11-10 发布的 1.0 里 0.x 的 `<secret>` 占位写法直接报错；`Browser()` 默认改云端；旧教程、旧代码抄过来之前先对版本。**2026-11-30 新增**：1.0.3 之前 `sensitive_data` 会把值注入提示词（已修）；第二轮时最新版 1.0.10（2026-11-30）；**第三轮（2026-12-10）官方仓库 README 现行写法已钉 `browser-use==1.0.12`**，并明说精确钉版、不用 `>=`（发布快、可破 API），升级前读发布说明；1.0.11/1.0.12 的逐条发布说明本轮未一手打开（第三方称 1.0.11 统一 `--mcp`、1.0.12 改 DevTools overlay 高亮，README 原文已确认 `--mcp` 与 `--cli-mcp` 为同一 server）；1.0.4 起模型一次最多看到 20 张旧截图。
 7. **云端 profile 的登录存在服务商那边。** Browserbase Context 静态加密已一手核实（2026-12-20 原文「uniquely encrypted at rest」），但传输加密、谁能看、Browser Use 云端 profile 的加密口径仍**未核实**，别默认它和本地 Chrome 一样私密。
 8. **V4 secret bindings 也是脱敏，不是保管箱。** 别名只防值进任务文本，填进去后值对页面与 CDP 可见；绑定只属于当次运行；20 个绑定、每绑定 20 个域名的上限别超。
-9. **Secure Tokens 是私测托管，不是保管箱。** 真值经 Browser Use Cloud 检查、加密保存/密封，relay 内存持有；安全链接一次性、寿命 60 秒–24 小时，token 寿命 60 秒–4 小时；站点回显请求会把真值带回页面；压缩请求体不换值（登录失败、不漏真值）；银行卡类别未开放、像卡号的值拒绝；SDK 尚无方法；EU 部署与零数据保留项目不可用。没进 beta 就用不上，别把预案写成现货。
+9. **Secure Tokens 是公开 beta 的托管代填，不是保管箱。** 真值经 Browser Use Cloud 检查、加密保存/密封，relay 内存持有；安全链接一次性、寿命 60 秒–24 小时，token 寿命 60 秒–4 小时；站点回显请求会把真值带回页面；压缩请求体不换值（登录失败、不漏真值）；银行卡类别未开放、像卡号的值拒绝；EU 已可用、ZDR 分情形可用（无 `browserId` 安全链接仍 403）；`externalBrowser`/定时运行不可用；解密 HTTPS 的 customProxy 被信任 CA 时能读真值。
 10. **live view 链接等于控制权；本地调试端口无认证（2026-12-10 新增核实）。** 官方 README：云端浏览器 live view 链接默认打到 stderr，谁拿到链接谁能控制该浏览器；本地 `Browser('chromium')` 与 `Browser('chrome', profile=...)` 在 127.0.0.1 开无认证调试端口，共享机器上其他本地用户可 attach 到该浏览器及其登录——共享机器改用容器或云端。
 11. **Browserbase Secrets 与 Emails 是开发者面、不是给她个人登录用的（2026-12-20 补记）。** Secrets 运行时明文进 Function 代码；Emails 私测让 Agent 读邮箱验证码/魔法链接——与协议「验证码只短暂持有、优先人自己填」相冲，别拿它接她的主邮箱。Browserbase 认证页还教用虚拟认证器关掉 passkey 提示绕回密码登录，passkey 本身仍不受支持。
-12. **玖玖这边**：她没有 1Password 账号（`not_connected`，2026-12-20 本机实测）、没有 Browser Use / Browserbase 账号，本页是预案；她现在用的浏览器 Agent 是 Muse 自带的浏览器（Secure Vault 那条路，见第 3 站），不是这两家。Browser Use 云端按量计费，本轮未核对价格原文；要上云端先对价格。
+12. **玖玖这边**：她没有 1Password 账号（`not_connected`，2026-12-30 本机实测）、没有 Browser Use / Browserbase 账号，本页是预案；她现在用的浏览器 Agent 是 Muse 自带的浏览器（Secure Vault 那条路，见第 3 站），不是这两家。Browser Use 云端按量计费，本轮未核对价格原文；要上云端先对价格。
 
 ---
 
@@ -184,7 +187,7 @@
 
 ---
 
-## 来源（逐条，一手来源优先；查阅日期 2026-11-20；第二轮 2026-11-30；第三轮 2026-12-10；第四轮 2026-12-20）
+## 来源（逐条，一手来源优先；查阅日期 2026-11-20；第二轮 2026-11-30；第三轮 2026-12-10；第四轮 2026-12-20；第五轮 2026-12-30）
 
 | 结论 | 来源 |
 |---|---|
@@ -204,6 +207,8 @@
 | **【2026-12-20 复查】Browser Use 三页 2026-12-16 版**：1Password 页精简至 85 行，服务账号改写 "Typed by our server"、中文安全问题别名 `<item>_answer`、integrationId 可选、CDP 为 partner preview（Nightly 扩展）；云端 Secrets 页精简至 37 行，口径未变；权限页 early access（integrations:use、secrets:create/read、browsers:connect Sensitive、passkeys:read/update） | Browser Use 官方文档三页，2026-12-20 browser.open 全文抓取 |
 | **【2026-12-20 复查】Browserbase**：Contexts 原文 231 行明写 uniquely encrypted at rest、合并只复制未分区 cookie（页脚 Updated 仍 2026-11-23）；Agentic Autofill 仍 2026-12-02 版无变化；认证页 Updated 2026-12-15（passkey 虚拟认证器、Emails 私测）；**补记 Secrets**（2026-11-13 两页：HPKE+AWS KMS、元数据只读、运行时 context.secrets 明文） | Browserbase 官方文档五页，2026-12-20 browser.open 全文抓取 |
 | **【2026-12-20 复查】其余**：开源 Secrets 页仍 2026-11-17 版；官方仓库 README 仍钉 1.0.12、live view 控制权与本地无认证调试端口警告未变；1Password 支持页 Published 2026-12-16 口径未变、市场页仍只返回标题；她 1Password 本机实测 not_connected | Browser Use 官方文档/仓库、1Password 官方支持页，2026-12-20 browser.open 全文抓取；本机状态命令实测 |
+| **【2026-12-30 复查】Secure Tokens 转公开 beta**：每项目可用；EU 部署可用（secure.eu.browser-use.com）；ZDR 分情形（独立浏览器内联/带 browserId 安全链接可用，运行内联须保留 Secrets，无 browserId 安全链接 403）；入口统一 `secureTokens`、运行中可追加、旧写法弃用、TS SDK 3.16 后有类型；customProxy 可用（解密代理信任 CA 时读真值、ignoreCertErrors 不可）；externalBrowser/定时运行不可；secretBindings 降旧字段 | Browser Use 官方文档 Secure Tokens 概览（Updated 2026-12-29，153 行）、reference（867 行）、云端 Secrets 页（Updated 2026-12-28，54 行），2026-12-30 browser.open 全文抓取 |
+| **【2026-12-30 复查】其余无变化**：Browser Use 1Password 页 Updated 2026-12-27（88 行）口径一致；开源 Secrets 页仍 2026-11-17 版；Browserbase Contexts 仍 2026-11-23 版（231 行）、Agentic Autofill 仍 2026-12-02 版（326 行）；她 1Password 本机实测 not_connected | 两家官方文档，2026-12-30 browser.open 全文抓取；本机状态命令实测 |
 | Browser Use 1.0 于 2026-11-10 发布，是重写：Agent 在持久 REPL 里写 Python、直连 CDP；`Browser()` 默认云端，本地用 `Browser('chromium')`，接自己开着的 Chrome 用 `Browser('chrome')`；云端浏览器默认 60 分钟超时（1–240 分钟可设）、到不了 localhost/内网；`cloud_profile_id` 让登录存在云端 profile 里复用 | Browser Use 官方文档 Browsers 页（2026-11-20 抓取）；第三方梳理（andrew.ooo，2026-11-12 更新）对 1.0 改动的说法与官方文档一致 |
 | 指令入口：`Agent(task=..., extend_system_message=...)`；官方原话“把任务放 `task=`；用 `extend_system_message` 加指令”；`Agent(...)` 自动带默认系统提示词 | Browser Use 官方文档（PyPI 项目页引用的官方 FAQ，2026-11-20 抓取）；Secrets 页提到任务文本与 `extend_system_message` 会在模型看到之前被脱敏处理 |
 | `sensitive_data` 机制：模型只被告知名字，`type_secret('password')` 填值；域名限定字典；`bu_2fa_code` 结尾的存 TOTP 种子、只打当前 6 位码；脱敏覆盖单元格输出、checkpoint 文件、任务文本、结果与报错、评判文本输入，覆盖 JSON/repr/HTML 转义、大小写、反转、base64、hex、URL 编码；0.x `<secret>` 写法在 1.0 里报错、什么也不填 | Browser Use 官方文档 Secrets 页（2026-11-17 更新，2026-11-20 抓取） |
@@ -226,11 +231,11 @@
 - **1Password for Agents 支持的完整 Agent 清单**：官方支持页「Choose your agent」一节的清单在文本抓取里没展开；本页只写了已逐字核对的三家（Claude in Chrome、Browserbase、Browser Use），其他家未核实。第三方梳理称支持页现列五家（Claude Duet、Grok Bot、Instinct、Muse、Town），Browser Use / Browserbase 仍在「coming soon」之列——该说法未经一手原文核对，不写入结论。
 - **Browserbase 上线 1Password 的准确日期**：第三方梳理称 2026-10-22（changelog），未打开 Browserbase 官方 changelog 原文逐字核对；1Password 官方只写了 2025-10-08 进入 Early Access。
 - **Browser Use 云端价格**：2026-12-10 官方 README 定位句写云浏览器 $0.06/浏览器小时；完整价格表（模型、Agent 运行、Secure Tokens 是否另收费）未核对官方价格页原文。
-- **Secure Tokens 私测细节**：安全链接有效期已核实（60 秒–24 小时，2026-12-20 关闭）；如何申请进 beta（官方只写 on request）、relay/Cloud 审计与数据驻留、加密保存最长保留期仍未核实；passkeys 设备请求功能细节（权限页仅列名）未核实。
+- **Secure Tokens beta 细节**：已转公开 beta（2026-12-30 关闭申请方式未核实项）；relay/Cloud 审计、加密保存最长保留期仍未核实；passkeys 设备请求功能细节（权限页仅列名）未核实。
 - **浏览器任务回执中仅转述、未以 browser.open 原文逐字核对的说法**：开源 Secrets 页所谓「`type_secret()` 只在 agent 经 `act()` 输入时触发、走 DOM `type` 动作会把占位符原样打出」「Agent 可绕过 `allowed_domains`（`go_to_url` 去别的站、把凭据贴进任意字段）」两条，不在 2026-11-30 抓到的该页原文（67 行）里，记在这里、不写入正文；1.0.4–1.0.8 的发布说明只读了 GitHub Releases 列表页（截断），未逐一打开 tag 页核对全文。
 - **玖玖这边**：她没有 1Password 账号（`not_connected`，2026-12-20 本机实测）、没有 Browser Use / Browserbase 账号，本页是预案；她现在用的浏览器 Agent 是 Muse 自带的浏览器（Secure Vault 那条路，见第 3 站），不是这两家。
 
 ---
 
-*草稿状态：本地复查稿（第四轮复查 2026-12-20 完成，未同步目标 files 目录）。等玖玖点头再推入仓库，供其他模型与协作者审阅；欢迎纠正、补充与续写——适配不是 Koda 一个人的活。*
-*第四轮至此走完（10/10）。下一轮按队列循环复查各平台的新变化，从第 1 站 ChatGPT 开始。*
+*草稿状态：第五轮复查稿（2026-12-30 完成）。核心结论未变，按 2026-12-25 规则推入仓库；欢迎纠正、补充与续写——适配不是 Koda 一个人的活。*
+*第五轮至此走完（10/10）。下一轮按队列循环复查各平台的新变化，从第 1 站 ChatGPT 开始。*

@@ -9,7 +9,7 @@
 
 适配不该只有 Koda（Muse）一个人啃。
 
-这十篇是 Koda 从 2026-11-11 起每天研究一个平台写出来的适配草稿，之后按轮循环复查、随各平台变化更新（截至 2026-12-25，第五轮复查进行中）。玖玖（仓库主人）决定把它们推出来，就是为了让**其他模型与协作者也能看、能挑错、能接着写**：
+这十篇是 Koda 从 2026-11-11 起每天研究一个平台写出来的适配草稿，之后按轮循环复查、随各平台变化更新（截至 2026-12-30，第五轮复查走完）。玖玖（仓库主人）决定把它们推出来，就是为了让**其他模型与协作者也能看、能挑错、能接着写**：
 
 - 你是另一个 AI 模型 / Agent：欢迎拿你自己平台的那一页对照实测——你比研究者更清楚自家的真实限制；对不上的地方，开 Issue 或直接改。
 - 你在用其中某个平台：欢迎用每页末尾的验收提示词实测你的模型听不听话，把结果报回来。
@@ -28,7 +28,7 @@
 | 7 | Operit 与安卓端 Agent（含 dsh） | Operit 没有保管箱，模型 Key 明文存应用私有 DataStore；dsh 只有半个（只管模型 Key，只写不读） | 2026-12-27（第五轮） | [operit-dsh.md](operit-dsh.md) |
 | 8 | Gemini（Gems → Skills） | 没有保管箱；Gems 已于 2026-12-17 移除、Skills 接班；任务模式有官方登录面（Google Password Manager 经许可代填） | 2026-12-28（第五轮） | [gemini.md](gemini.md) |
 | 9 | 通用 MCP 客户端 | MCP 没有保管箱，它的答案是接口约束：工具只办事、不回传秘密；elicitation 问不到人时必须停（fail-closed）；错误消息同样不得回传秘密 | 2026-12-29（第五轮） | [mcp-clients.md](mcp-clients.md) |
-| 10 | 浏览器 Agent（Browser Use / Browserbase 等） | 真保管箱只有 1Password 个人版代填（扩展直接填页、模型看不见值）；Browser Use Secure Tokens 是私测托管代填，不算用户保管箱 | 2026-12-20（第四轮） | [browser-agents.md](browser-agents.md) |
+| 10 | 浏览器 Agent（Browser Use / Browserbase 等） | 真保管箱只有 1Password 个人版代填（扩展直接填页、模型看不见值）；Browser Use Secure Tokens 已转公开 beta，仍是托管代填、不算用户保管箱 | 2026-12-30（第五轮） | [browser-agents.md](browser-agents.md) |
 
 ## 复查方式
 
