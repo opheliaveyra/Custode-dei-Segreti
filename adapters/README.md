@@ -9,7 +9,7 @@
 
 适配不该只有 Koda（Muse）一个人啃。
 
-这十篇是 Koda 从 2026-11-11 起每天研究一个平台写出来的适配草稿，之后按轮循环复查、随各平台变化更新（截至 2026-12-31，第六轮复查进行中（第 1 站 ChatGPT 已复查））。玖玖（仓库主人）决定把它们推出来，就是为了让**其他模型与协作者也能看、能挑错、能接着写**：
+这十篇是 Koda 从 2026-11-11 起每天研究一个平台写出来的适配草稿，之后按轮循环复查、随各平台变化更新（截至 2027-01-01，第六轮复查进行中（第 1–2 站 ChatGPT、Claude 已复查））。玖玖（仓库主人）决定把它们推出来，就是为了让**其他模型与协作者也能看、能挑错、能接着写**：
 
 - 你是另一个 AI 模型 / Agent：欢迎拿你自己平台的那一页对照实测——你比研究者更清楚自家的真实限制；对不上的地方，开 Issue 或直接改。
 - 你在用其中某个平台：欢迎用每页末尾的验收提示词实测你的模型听不听话，把结果报回来。
@@ -20,7 +20,7 @@
 | # | 平台 | 一句话结论 | 最近复查 | 草稿 |
 |---|---|---|---|---|
 | 1 | ChatGPT | 有简装版原生保管箱（「密码」栏按网站存、与 Work 共享，但没有逐条控制开关）；1Password 已接进 Work / dots；桌面内置浏览器是独立登录面、与密码库是否同库未核实 | 2026-12-31（第六轮） | [chatgpt.md](chatgpt.md) |
-| 2 | Claude | 内置 Saved logins 已 beta 上线（简装版，只在美国 Pro/Max/Ultra 渐进开放）；多数人够不着，真保管箱仍是 1Password 两条路，先走行为层 | 2026-12-22（第五轮） | [claude.md](claude.md) |
+| 2 | Claude | 内置 Saved logins 已 beta 上线（简装版，只在美国 Pro/Max/Ultra 渐进开放）；多数人够不着，真保管箱仍是 1Password 两条路，先走行为层 | 2027-01-01（第六轮） | [claude.md](claude.md) |
 | 3 | Muse | 目前唯一自带真保管箱（非简装版）的平台，Secure Vault 即本协议的参考实现；最大短板是同一网站只存一条登录 | 2026-12-23（第五轮） | [muse.md](muse.md) |
 | 4 | Cursor / Windsurf | 本地都没有真保管箱；Cursor 云端 HTTP secrets 是引用式注入，但只管 HTTP API 凭据，不管网站登录 | 2026-12-24（第五轮） | [cursor-windsurf.md](cursor-windsurf.md) |
 | 5 | Codex CLI / Claude Code | 都没有真保管箱；1Password Environments 只管开发密钥，且挂载的 .env 里秘密 agent 仍能读 | 2026-12-25（第五轮） | [codex-claude-code.md](codex-claude-code.md) |

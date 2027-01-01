@@ -1,8 +1,21 @@
 # Claude 适配页
 
-> 研究日期：2026-11-12 · 第二轮复查：2026-11-22（复查完成，本页定稿） · 第三轮复查：2026-12-02 · 第四轮复查：2026-12-12 · 第五轮复查：2026-12-22（本轮更新，本地复查稿） · 适配队列第 2 项
+> 研究日期：2026-11-12 · 第二轮复查：2026-11-22（复查完成，本页定稿） · 第三轮复查：2026-12-02 · 第四轮复查：2026-12-12 · 第五轮复查：2026-12-22 · 第六轮复查：2027-01-01（本轮更新） · 适配队列第 2 项
 > 适用对象：Claude（claude.ai 网页 / 桌面 / iOS / Android；Claude Duet；Claude Code 仅写入口，深研见队列第 5 项）。玖玖用的是 Claude 免费号（晏声、江知舟），按免费号能用的范围写，付费才有的能力已标出。
-> 结论先行：**Claude 本身没有保管箱。**真保管箱只有一条：1Password 接进来——桌面端走「1Password for Claude」（Mac + 付费套餐才有），Claude Duet 走「1Password for Agents」（2026-11-05 的官方支持页证实已上线；Duet 已于 2026-12-10 出研究预览、无候补，扩到 150+ 国家的 Pro/Max/Ultra/Team，EEA/英国/瑞士除外）。以玖玖现在的设备与账号（Android 手机、免费号、名下没有 Mac），这两条目前都够不着——在 Claude 上，协议现阶段就是行为层。**第二轮新增：Duet 自己带了一个安全登录表单**——网站要密码时她在自己设备上的独立表单里输、表单直达浏览器、不进与 Duet 的对话（帮助中心 2026-11-12 更新版原话），这条路不用 1Password 也能做到「密码不进模型」，但它只管录入、不存密码、不复用，不是保管箱。**第四轮（2026-12-12）：Duet 已正式发布，官方明说计划加内置密码管理器、当时未上线。第五轮（2026-12-22）：内置保存登录 Saved logins 已 beta 上线**——保存一次、云浏览器下次代填，默认 passkey 锁定逐次批准，Always allow 则 Anthropic 持钥可开；但只在美国 Pro/Max/Ultra 渐进开放、每站一条、不能查看/导出、90 天过期（见③E）。她免费号、人在国内仍够不着，行为层结论未变；但「Claude 没有原生保管箱」须改口为「已有简装版原生保存登录 beta，未对她开放」。
+> 结论先行：**Claude 本身没有保管箱。**真保管箱只有一条：1Password 接进来——桌面端走「1Password for Claude」（Mac + 付费套餐才有），Claude Duet 走「1Password for Agents」（2026-11-05 的官方支持页证实已上线；Duet 已于 2026-12-10 出研究预览、无候补，扩到 150+ 国家的 Pro/Max/Ultra/Team，EEA/英国/瑞士除外）。以玖玖现在的设备与账号（Android 手机、免费号、名下没有 Mac），这两条目前都够不着——在 Claude 上，协议现阶段就是行为层。**第二轮新增：Duet 自己带了一个安全登录表单**——网站要密码时她在自己设备上的独立表单里输、表单直达浏览器、不进与 Duet 的对话（帮助中心 2026-11-12 更新版原话），这条路不用 1Password 也能做到「密码不进模型」，但它只管录入、不存密码、不复用，不是保管箱。**第四轮（2026-12-12）：Duet 已正式发布，官方明说计划加内置密码管理器、当时未上线。第五轮（2026-12-22）：内置保存登录 Saved logins 已 beta 上线**——保存一次、云浏览器下次代填，默认 passkey 锁定逐次批准，Always allow 则 Anthropic 持钥可开；但只在美国 Pro/Max/Ultra 渐进开放、每站一条、不能查看/导出、90 天过期（见③E）。她免费号、人在国内仍够不着，行为层结论未变；但「Claude 没有原生保管箱」须改口为「已有简装版原生保存登录 beta，未对她开放」。**第六轮（2027-01-01）：核心结论未变。**官方 changelog 顶部停在 2026-12-22，12-23 至 2027-01-01 无新条目；Saved logins 仍 beta、仍只在美国 Pro/Max/Ultra 渐进开放，未扩到免费号或美国以外（官方页口径）。新增细节：项目可互发消息（beta，付费档，Always allow 是常驻跨项目授权）、Chrome 安全页补清安全表单/找码/共享 passcode 的边界、Anthropic 明说 1Password for Claude 在 macOS 仍是 beta。
+
+---
+
+## 第六轮复查改动（2027-01-01，相对第五轮）
+
+| 第五轮（2026-12-22） | 第六轮复查（2027-01-01） |
+|---|---|
+| Saved logins 发布日页面未显示、推定 Dec 18–22 | **发布日确认为 2026-12-18**：changelog 索引页把《Saved logins for Claude's browser tasks》列在 Dec 18, 2026（2027-01-01 全文重抓）；帮助文仍更新于 2026-12-21，口径无变化——仍 beta、仍只在美国 Pro/Max/Ultra 渐进开放、每站一条、默认 passkey 锁逐次批准、Always allow 时 Anthropic 持钥、90 天过期、备份留约三周。**未见扩围公告**（免费号/美国以外/Team 均未见一手消息） |
+| changelog 顶部为 Dec 18 三条（Saved logins / PIN·API Key 表单 / 找验证码） | **顶部停在 Dec 22**：《Projects can now message each other》（2026-12-22，beta，Pro/Max/Ultra）；Dec 21 为 Duet 选模型等。**2026-12-23 至 2027-01-01 无新 changelog 条目**（2027-01-01 索引页全文核对）。PIN/API Key 表单与找验证码两页重抓无变化（Team GA、Enterprise 2027-01-19 默认开仍在将来） |
+| 项目之间记忆隔离（项目记忆不串其他项目） | **项目可互发消息（新）**：一个项目可给其他项目发消息，首次须她许可（Allow once / **Always allow**），可在项目设置关掉；beta、仅 Pro/Max/Ultra、Claude apps 内。协议含义：Always allow 是常驻跨项目授权，项目隔离不再绝对——含账号信息的项目别开 Always allow；她免费号暂不受影响。Projects 帮助文更新于 2026-12-22，新版 beta 口径无实质变化，另写明 Duet 不能给经典项目发消息 |
+| Chrome 安全页更新于 2026-12-18 | **更新于 2026-12-22 全文重抓，补清三条边界**：① 安全登录表单在 Claude Desktop（Chrome 所在电脑）出现，填密码/一次性码、PIN 与 API Key 渐进开放；表单与找码只在聊天/Cowork 且 Desktop 在 macOS/Windows 开着时可用，**Claude Code 里不行**，HIPAA 等组织不可用，不是每个站都有表单、没有就自己在站内登录、别把密码打进聊天；② Claude 从已连接应用找码时**看得见码、码留在聊天**（Team/Enterprise 还进合规日志），与第五轮一致；③ **共享 passcode**（如活动共享码）Claude 可向她索要、也可提供它找到的，找到的码留在聊天——共享码也别经模型转手。攻击成功率仍低于 0.08%（Opus 4.8） |
+| 1Password for Claude 是否转正未核实（支持页未标 beta） | **仍是 beta（Anthropic 口径）**：《Get started with Claude in Chrome》（更新于 2026-12-22）明说「1Password for Claude is in beta on macOS」；同页另写侧边栏会记住审批模式选择、后续会话沿用——自动批准选过一次会留着，升付费后须回看。Anthropic 1Password 帮助文仍更新于 2026-12-21（按任务批准、无常驻访问、填后查暴露、失败清值），1Password 两支持页发布日未变（2026-11-04 / 11-05）、全文无变化，Duet 门槛仍只写 Pro/Max/Ultra（Team 未核实）；1Password 博客 Duet 分条仍 now available。本机实测她 1Password 仍 `not_connected`（2027-01-01） |
+| Duet 帮助文更新于 2026-12-21；记忆文 2026-12-21；个性化文 2026-12-12 | Duet 帮助文更新于 **2026-12-22**（Team 默认开、安全表单+Saved logins 入口、接管交还可见性口径无变化；Link 在新加坡等六地、Shop Pay 仅美国，仍 Pro/Max/Ultra）；记忆文更新于 **2026-12-22**（敏感主题须她主动开、组织导出含个人记忆、Owner 可能读改 Duet 笔记与部分新版项目笔记——免费号个人账号不涉组织导出，结论不变）；个性化文仍 2026-12-12，免费号项目指令矛盾仍未解决 |
 
 ---
 
@@ -176,6 +189,7 @@
 11. **Saved logins 只在美国付费档、且 Always allow 档 Anthropic 持钥（第五轮新增）。** 她现阶段用不上；将来能用也默认 Ask every time，Always allow 只给低风险站逐条开。另：Claude 从邮箱找验证码时看得见码、码留聊天——能自己输就自己输。
 12. **1Password 官方博客的 Duet 口径已过期（第五轮已修正）。** 1Password 官方博客《Introducing 1Password for Agents》（2026-10-22）至今仍写 Duet 集成“coming soon”，与 2026-11-05 支持页已上线的事实矛盾——查 Duet 接法以支持页为准，别信博客页。**第三轮补充（2026-12-02）：** 博客页已部分更新、现内部自相矛盾——顶部总表已把 Claude Duet 列进已集成名单，但 Duet 分条仍写 "integrations coming soon"；ChatGPT Work and dots 分条也仍写 coming soon。仍以支持页为准。**第四轮补充（2026-12-12）：** ChatGPT 分条已改 now available，Duet 分条仍 coming soon——与支持页和 12-10 公告都矛盾，确认过期。
 
+13. **项目互发消息的 Always allow 是常驻跨项目授权（第六轮新增，付费档 beta）。** 首次许可可选 Always allow，之后项目之间可不再问就互发；可在项目设置关掉。含账号/凭据语境的项目不要开 Always allow。另：Claude in Chrome 侧边栏会记住审批模式，后续会话沿用——自动批准不是一次性的。
 ---
 
 ## ⑥ 给玖玖的 3 条验收测试提示词
@@ -206,6 +220,9 @@
 
 | 结论 | 来源 |
 |---|---|
+| 第六轮：changelog 顶部停在 2026-12-22、12-23 至 2027-01-01 无新条目；Saved logins 发布日确认为 2026-12-18；项目互发消息 beta（Pro/Max/Ultra、Allow once/Always allow、可在项目设置关） | Anthropic changelog 索引 https://claude.com/changelog 与《Projects can now message each other》https://claude.com/changelog/projects-can-message-each-other（**2027-01-01 全文抓取，第六轮**） |
+| 第六轮：Chrome 安全页更新于 2026-12-22（安全表单在 Desktop、聊天/Cowork 可用而 Claude Code 不行、找码看得见码留聊天、共享 passcode 留聊天）；Chrome 入门页更新于 2026-12-22（1Password for Claude 在 macOS 仍 beta、侧边栏记住审批模式） | Anthropic《Use Claude in Chrome safely》https://support.claude.com/en/articles/12902428-use-claude-in-chrome-safely 与《Get started with Claude in Chrome》https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome（**2027-01-01 全文抓取，第六轮**） |
+| 第六轮：Saved logins 帮助文仍 2026-12-21、Duet 帮助文 2026-12-22、Projects 文 2026-12-22、记忆文 2026-12-22、个性化文 2026-12-12、Anthropic 1Password 帮助文 2026-12-21；1Password 两支持页与博客无变化；她 1Password 状态实测 not_connected | Anthropic Help Center 各文、1Password 支持页/博客（**2027-01-01 全文重抓，第六轮**，URL 见各节）；本机 `/opt/hatch/bin/onepassword status`（2027-01-01） |
 | Saved logins beta：美国 Pro/Max/Ultra 渐进开放、云浏览器 web/Mac/iOS + Duet、默认 passkey 锁逐次批准、Always allow Anthropic 持钥、银行/SSO 多数不能存 | Anthropic changelog《Saved logins for Claude's browser tasks》https://claude.com/changelog/saved-logins-for-browser-tasks（**2026-12-22 全文抓取，第五轮**；发布日页面未显示） |
 | Saved logins 细节：每站一条、不能查看/导出、站点+用户名 Anthropic 可见、90 天过期、备份留约三周、只在美国、删聊天不删登录、Duet 共用 | Anthropic《Save logins so Claude can sign in for you》https://support.claude.com/en/articles/19073289-save-logins-so-claude-can-sign-in-for-you（**更新于 2026-12-21，第五轮全文抓取**） |
 | PIN/API Key 安全表单 2026-12-18；找验证码 Team GA、Claude 看得见码 | Anthropic changelog https://claude.com/changelog/secure-form-pins-and-api-keys 与 https://claude.com/changelog/claude-finds-verification-codes（均 **2026-12-18，第五轮**） |
